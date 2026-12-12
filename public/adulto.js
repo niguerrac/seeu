@@ -11,9 +11,9 @@
   var CLAVE_TOKEN = "seeu.adulto.staffToken"; // sessionStorage: se borra al cerrar la pestaña
 
   var NIVELES = {
-    verde: { emoji: "🟢", texto: "Nivel bajo" },
-    amarillo: { emoji: "🟡", texto: "Nivel medio" },
-    rojo: { emoji: "🔴", texto: "Nivel alto" }
+    verde: { texto: "Nivel bajo" },
+    amarillo: { texto: "Nivel medio" },
+    rojo: { texto: "Nivel alto" }
   };
   // Niveles del backend (bajo | moderado | alto | critico) → semáforo
   function colorDeNivel(level) {
@@ -63,7 +63,7 @@
     var nodo = tpl.content.firstElementChild.cloneNode(true);
     var n = NIVELES[a.color];
     nodo.classList.add("n-" + a.color);
-    nodo.querySelector(".nivel").textContent = n.emoji + " " + n.texto;
+    nodo.querySelector(".nivel-txt").textContent = n.texto;
     nodo.querySelector(".hora").textContent = "Aviso a las " + hhmm(a.horaMs);
     nodo.querySelector(".nombre").textContent = a.titulo;
     var curso = nodo.querySelector(".curso"), colegio = nodo.querySelector(".colegio");
@@ -111,7 +111,8 @@
   function marcarRecibido(btn, hora) {
     btn.classList.add("recibido");
     btn.disabled = true;
-    btn.textContent = "✓ Recibido " + hora;
+    btn.querySelector(".ms").textContent = "check_circle";
+    btn.querySelector(".confirmar-txt").textContent = "Recibido a las " + hora;
   }
 
   // Aviso ficticio fijo (siempre presente; su hora se guarda para que no cambie al recargar)
@@ -188,7 +189,7 @@
     u.protocol = location.protocol === "https:" ? "wss:" : "ws:";
     u.searchParams.set("token", token);
     ws = new WebSocket(u.href);
-    ws.onopen = function () { estadoCx.textContent = "🟢 Escuchando avisos en tiempo real."; conexion.open = false; };
+    ws.onopen = function () { estadoCx.textContent = "Escuchando avisos en tiempo real."; conexion.open = false; };
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m && m.type === "alert") { var a = avisoDesdeAlerta(m.alert); if (a) pintarAviso(a, true); }
@@ -234,14 +235,27 @@
     ["Artes Visuales", 6.4, 95]
   ];
   function nota(n) { return n.toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+  // Bajo el mínimo: color + texto «bajo» (no solo color)
+  function celda(txt, bajo) {
+    var td = document.createElement("td");
+    td.textContent = txt;
+    if (bajo) {
+      td.className = "bajo";
+      var m = document.createElement("span");
+      m.className = "marca-bajo";
+      m.textContent = "bajo";
+      td.prepend(m);
+    }
+    return td;
+  }
   var cuerpo = document.getElementById("cuerpo-notas");
   var sumaN = 0, sumaA = 0;
   NOTAS.forEach(function (f) {
     sumaN += f[1]; sumaA += f[2];
     var tr = document.createElement("tr");
     var td1 = document.createElement("td"); td1.textContent = f[0];
-    var td2 = document.createElement("td"); td2.textContent = nota(f[1]); if (f[1] < 4) td2.className = "rojo";
-    var td3 = document.createElement("td"); td3.textContent = f[2] + " %"; if (f[2] < 85) td3.className = "rojo";
+    var td2 = celda(nota(f[1]), f[1] < 4);
+    var td3 = celda(f[2] + " %", f[2] < 85);
     tr.append(td1, td2, td3);
     cuerpo.appendChild(tr);
   });

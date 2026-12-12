@@ -3,41 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8ED1F0">
+<meta name="theme-color" content="#F3E9D9">
 <meta name="robots" content="noindex">
 <title>Seeu · Avisos para la psicóloga (simulación)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block" rel="stylesheet">
 <link rel="stylesheet" href="adulto.css">
 </head>
 <body>
 <header class="cabecera">
-  <div class="titulo">
-    <h1>Seeu <span class="sub">· Psicóloga del colegio</span></h1>
-    <span class="rotulo-sim" role="note">Simulación</span>
+  <div class="cabecera-in">
+    <div class="titulo">
+      <div class="marca">
+        <span class="marca-chip" aria-hidden="true"><span class="ms">school</span></span>
+        <div>
+          <h1>Seeu</h1>
+          <p class="sub">Psicóloga del colegio</p>
+        </div>
+      </div>
+      <span class="rotulo-sim" role="note"><span class="ms" aria-hidden="true">science</span>Simulación</span>
+    </div>
+    <p class="nota-sim"><span class="ms" aria-hidden="true">info</span>Todos los datos de esta pantalla son ficticios.</p>
+    <nav class="pestanas" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-avisos" aria-controls="vista-avisos" aria-selected="true"><span class="ms" aria-hidden="true">notifications</span>Avisos</button>
+      <button role="tab" id="tab-notas" aria-controls="vista-notas" aria-selected="false" tabindex="-1"><span class="ms" aria-hidden="true">menu_book</span>Notas</button>
+    </nav>
   </div>
-  <p class="nota-sim">Todos los datos de esta pantalla son ficticios.</p>
-  <nav class="pestanas" role="tablist" aria-label="Secciones">
-    <button role="tab" id="tab-avisos" aria-controls="vista-avisos" aria-selected="true">Avisos</button>
-    <button role="tab" id="tab-notas" aria-controls="vista-notas" aria-selected="false" tabindex="-1">Notas</button>
-  </nav>
 </header>
 
 <main class="contenido">
   <section id="vista-avisos" role="tabpanel" aria-labelledby="tab-avisos">
-    <p class="privacidad">🔒 No se comparte lo que hablamos. Este aviso solo trae lo necesario para contactar al estudiante.</p>
+    <p class="privacidad"><span class="ms" aria-hidden="true">lock</span><span><strong>No se comparte lo que hablamos.</strong> Este aviso solo trae lo necesario para contactar al estudiante.</span></p>
 
     <div id="lista-avisos" class="lista" aria-live="polite"></div>
 
     <details id="conexion" class="tarjeta conexion" hidden>
-      <summary>Conectar con el panel del colegio</summary>
+      <summary><span class="ms" aria-hidden="true">link</span>Conectar con el panel del colegio</summary>
       <form id="form-token" autocomplete="off">
         <label for="token">Clave del equipo (staff)</label>
         <input id="token" type="password" placeholder="Clave del establecimiento" autocomplete="off">
-        <button type="submit" class="btn primario">Escuchar avisos</button>
+        <button type="submit" class="btn primario"><span class="ms" aria-hidden="true">sensors</span>Escuchar avisos</button>
       </form>
       <p id="estado-conexion" class="estado-conexion" aria-live="polite"></p>
     </details>
 
-    <button type="button" id="reiniciar" class="reiniciar">Reiniciar simulación</button>
+    <button type="button" id="reiniciar" class="reiniciar"><span class="ms" aria-hidden="true">restart_alt</span>Reiniciar simulación</button>
   </section>
 
   <section id="vista-notas" role="tabpanel" aria-labelledby="tab-notas" hidden>
@@ -45,15 +57,15 @@
       <h2 class="estudiante">Martina Rojas Fuentes <small>(ficticia)</small></h2>
       <p class="datos">2° Medio B · Liceo Bahía Azul (ficticio) · Primer semestre</p>
       <div class="resumen">
-        <div><span class="cifra" id="promedio">–</span><small>Promedio general</small></div>
-        <div><span class="cifra" id="asistencia">–</span><small>Asistencia</small></div>
+        <div><small>Promedio general</small><span class="cifra" id="promedio">–</span></div>
+        <div><small>Asistencia</small><span class="cifra" id="asistencia">–</span></div>
       </div>
       <table class="tabla-notas">
         <caption class="oculto">Notas y asistencia por asignatura</caption>
         <thead><tr><th scope="col">Asignatura</th><th scope="col">Nota</th><th scope="col">Asistencia</th></tr></thead>
         <tbody id="cuerpo-notas"></tbody>
       </table>
-      <p class="leyenda">Escala de notas de 1,0 a 7,0. Se aprueba con 4,0. Asistencia mínima: 85 %.</p>
+      <p class="leyenda">Escala de notas de 1,0 a 7,0. Se aprueba con 4,0. Asistencia mínima: 85 %. Los valores bajo el mínimo se marcan con «bajo».</p>
     </article>
   </section>
 </main>
@@ -61,8 +73,8 @@
 <template id="tpl-aviso">
   <article class="tarjeta aviso">
     <div class="aviso-top">
-      <span class="nivel"></span>
-      <span class="hora"></span>
+      <span class="nivel"><span class="punto" aria-hidden="true"></span><span class="nivel-txt"></span></span>
+      <span class="hora-wrap"><span class="ms" aria-hidden="true">schedule</span><span class="hora"></span></span>
     </div>
     <h2 class="nombre"></h2>
     <dl class="ficha">
@@ -72,8 +84,8 @@
     </dl>
     <p class="estado-aviso" aria-live="polite"></p>
     <div class="acciones">
-      <a class="btn llamar">📞 Llamar</a>
-      <button type="button" class="btn confirmar">Confirmar recepción</button>
+      <a class="btn llamar"><span class="ms" aria-hidden="true">call</span>Llamar</a>
+      <button type="button" class="btn confirmar"><span class="ms" aria-hidden="true">task_alt</span><span class="confirmar-txt">Confirmar recepción</span></button>
     </div>
   </article>
 </template>
