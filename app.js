@@ -20,9 +20,9 @@
     if (f('f-contenta')) return 'contenta';
     return 'feliz';
   }
-  // Animaciones con movimiento propio (WebP animado): reposo de pie, sentado y saludo.
-  const ANIMADOS = { feliz: 'anim-reposo.webp', contenta: 'anim-sentado.webp', saluda: 'anim-saluda.webp' };
-  ['anim-reposo.webp', 'anim-sentado.webp', 'anim-saluda.webp'].forEach((n) => { const im = new Image(); im.src = 'mascota/' + n; });
+  // Animación con movimiento propio (WebP animado): solo el reposo de pie.
+  const ANIMADOS = { feliz: 'anim-reposo.webp' };
+  ['anim-reposo.webp'].forEach((n) => { const im = new Image(); im.src = 'mascota/' + n; });
   function pintarSprite() {
     const el = document.getElementById('sprite'); if (!el) return;
     const nombre = elegirSprite();

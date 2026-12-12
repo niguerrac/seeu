@@ -28,7 +28,8 @@
     </div>
     <p class="nota-sim" id="nota-datos"><span class="ms" aria-hidden="true">info</span>Todos los datos de esta pantalla son ficticios.</p>
     <nav class="pestanas" role="tablist" aria-label="Secciones">
-      <button role="tab" id="tab-resumen" aria-controls="vista-resumen" aria-selected="true"><span class="ms" aria-hidden="true">dashboard</span>Resumen</button>
+      <button role="tab" id="tab-alertas" aria-controls="vista-alertas" aria-selected="true"><span class="ms" aria-hidden="true">notifications_active</span>Alertas<span class="badge" id="badge-alertas"></span></button>
+      <button role="tab" id="tab-resumen" aria-controls="vista-resumen" aria-selected="false" tabindex="-1"><span class="ms" aria-hidden="true">dashboard</span>Resumen</button>
       <button role="tab" id="tab-estudiantes" aria-controls="vista-estudiantes" aria-selected="false" tabindex="-1"><span class="ms" aria-hidden="true">groups</span>Estudiantes</button>
     </nav>
   </div>
@@ -36,7 +37,15 @@
 
 <main class="contenido">
   <!-- ===================== Resumen ===================== -->
-  <section id="vista-resumen" role="tabpanel" aria-labelledby="tab-resumen">
+  <!-- ===================== Alertas ===================== -->
+  <section id="vista-alertas" role="tabpanel" aria-labelledby="tab-alertas">
+    <p class="privacidad"><span class="ms" aria-hidden="true">lock</span><span><strong>La alerta trae solo la categoría, nunca la conversación.</strong> Quien la recibe contacta al estudiante y evalúa según el protocolo del colegio.</span></p>
+    <div class="filtros" role="group" aria-label="Filtrar por categoría" id="filtros-alerta"></div>
+    <ul class="alertas" id="lista-alertas" aria-live="polite"></ul>
+    <p class="nota-sim"><span class="ms" aria-hidden="true">info</span>Simulación: alertas y estudiantes ficticios.</p>
+  </section>
+
+  <section id="vista-resumen" role="tabpanel" aria-labelledby="tab-resumen" hidden>
     <p class="privacidad"><span class="ms" aria-hidden="true">lock</span><span><strong>Nunca se muestra lo que escriben los estudiantes.</strong> Solo niveles de bienestar, check-ins y avisos, para saber a quién acompañar.</span></p>
 
     <div class="kpis" id="kpis"></div>
@@ -92,5 +101,6 @@
 </main>
 
 <script src="colegio.js"></script>
+<script src="colegio-alertas.js"></script>
 </body>
 </html>
