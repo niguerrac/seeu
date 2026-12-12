@@ -25,6 +25,12 @@
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function ms(n) { var s = el("span", "ms", n); s.setAttribute("aria-hidden", "true"); return s; }
   function hace(min) { return min < 1 ? "hace instantes" : min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h"; }
+  function fechaHora(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString("es-CL", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" }) + " · " +
+      d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false }) + " h";
+  }
+  function minutosDesde(ts) { return Math.max(0, Math.round((Date.now() - ts) / 60000)); }
   var nuevaId = null;
   function pintarFiltros() {
     var cont = $("filtros-alerta"); if (!cont) return; cont.textContent = "";
@@ -48,12 +54,15 @@
       if (a.nivel) cab.appendChild(el("span", "nivel nivel-" + a.nivel, a.nivel === "rojo" ? "Rojo" : "Amarillo"));
       cab.appendChild(el("b", null, a.quien + " · " + a.curso));
       li.appendChild(cab);
-      li.appendChild(el("small", null, ORIGEN[a.origen] + " · " + hace(a.hace) + (a.ok ? " · Recepción confirmada" : "")));
+      var ts = a.at || (ahora - a.hace * MIN);
+      var cuando = el("small", "alerta-fecha"); cuando.appendChild(ms("schedule")); cuando.appendChild(document.createTextNode(" " + fechaHora(ts) + " (" + hace(minutosDesde(ts)) + ")"));
+      li.appendChild(cuando);
+      li.appendChild(el("small", null, ORIGEN[a.origen] + (a.ok ? " · Recepción confirmada" + (a.okAt ? " a las " + new Date(a.okAt).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false }) : "") : "")));
       var acc = el("div", "alerta-acc");
       var tel = el("a", "llamar"); tel.href = "tel:" + a.tel; tel.appendChild(ms("call")); tel.appendChild(document.createTextNode("Llamar"));
       var conf = el("button", "confirmar"); conf.type = "button"; conf.appendChild(ms(a.ok ? "task_alt" : "done")); conf.appendChild(document.createTextNode(a.ok ? "Confirmada" : "Confirmar recepción"));
       conf.disabled = !!a.ok;
-      conf.addEventListener("click", function () { a.ok = true; pintar(); });
+      conf.addEventListener("click", function () { a.ok = true; a.okAt = Date.now(); pintar(); });
       acc.appendChild(tel); acc.appendChild(conf); li.appendChild(acc);
       ul.appendChild(li);
     });
@@ -63,11 +72,12 @@
     if (!m || m.tipo !== "alerta" || !CAT[m.categoria]) return;
     var rojo = m.nivel === "rojo";
     seq++;
-    alertas.unshift({ id: seq, quien: "Estudiante demo", curso: "1° Medio A", cat: m.categoria, urgente: rojo, nivel: rojo ? "rojo" : "amarillo", origen: m.origen === "boton" ? "boton" : "seeu", hace: 0, tel: "+56900000000" });
+    alertas.unshift({ id: seq, quien: "Estudiante demo", curso: "1° Medio A", cat: m.categoria, urgente: rojo, nivel: rojo ? "rojo" : "amarillo", origen: m.origen === "boton" ? "boton" : "seeu", hace: 0, at: m.at || Date.now(), tel: "+56900000000" });
     nuevaId = seq; filtro = "todas"; pintarFiltros(); pintar();
     setTimeout(function () { nuevaId = null; var n = document.querySelector(".alerta.nueva"); if (n) n.classList.remove("nueva"); }, 4000);
   }
   try { var bc = new BroadcastChannel("seeu-alertas"); bc.onmessage = function (e) { recibir(e.data); }; } catch (_) {}
   window.addEventListener("message", function (e) { recibir(e.data); });
   pintarFiltros(); pintar();
+  setInterval(function () { if (alertas.length) pintar(); }, 30000);
 })();
