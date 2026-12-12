@@ -114,40 +114,34 @@
       <g id="burbujas"></g>
     </svg>
     <div id="estado" class="estado" aria-live="polite"></div>
+    <button type="button" id="btn-voz" class="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
   </section>
 
   <section id="historial" class="historial" aria-live="polite"></section>
 
-  <div class="zona-inferior">
-    <!-- Botones de ayuda flotantes: siempre visibles, a un toque, sobre el dock -->
+  <div id="zona" class="zona-inferior">
+    <!-- Botón de ayuda flotante: siempre visible y a un toque -->
     <div class="flotantes" role="group" aria-label="Ayuda">
       <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
     </div>
 
-    <!-- Dock desplegable con las acciones de Seeu -->
-    <div id="dock" class="dock">
-      <div class="dock-cabecera">
-        <button id="dock-toggle" class="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-lista">
-          🦈 Juega con Seeu <span class="chev" aria-hidden="true">▴</span>
-        </button>
-        <button type="button" id="btn-voz" class="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
-      </div>
-      <div id="dock-lista" class="atajos" hidden>
-        <button type="button" data-cmd="salta">⬆️ Salta</button>
-        <button type="button" data-cmd="come">🐟 Come</button>
-        <button type="button" data-cmd="duerme">💤 Duerme</button>
-        <button type="button" data-cmd="nada">🌊 Nada</button>
-        <button type="button" data-cmd="baila">🎶 Baila</button>
-        <button type="button" data-cmd="saluda">👋 Saluda</button>
-      </div>
+    <!-- Burbujas desplegables con las acciones de Seeu (se abren con la burbuja 🦈) -->
+    <div id="dock-lista" class="acciones" role="group" aria-label="Juega con Seeu" hidden>
+      <button type="button" data-cmd="salta" style="--i:0"><span class="bola">⬆️</span><small>Salta</small></button>
+      <button type="button" data-cmd="come" style="--i:1"><span class="bola">🐟</span><small>Come</small></button>
+      <button type="button" data-cmd="duerme" style="--i:2"><span class="bola">💤</span><small>Duerme</small></button>
+      <button type="button" data-cmd="nada" style="--i:3"><span class="bola">🌊</span><small>Nada</small></button>
+      <button type="button" data-cmd="baila" style="--i:4"><span class="bola">🎶</span><small>Baila</small></button>
+      <button type="button" data-cmd="saluda" style="--i:5"><span class="bola">👋</span><small>Saluda</small></button>
     </div>
-  </div>
 
-  <form id="form" class="compositor" autocomplete="off">
-    <input id="texto" type="text" placeholder="Escríbele a Seeu…" maxlength="500" enterkeyhint="send" aria-label="Mensaje">
-    <button id="btn-mic" type="button" class="mic" title="Hablar" aria-label="Hablar por micrófono" hidden>🎤</button>
-    <button id="btn-enviar" type="submit" class="enviar" aria-label="Enviar">➤</button>
-  </form>
+    <form id="form" class="compositor" autocomplete="off">
+      <button id="dock-toggle" type="button" class="burbuja-toggle" aria-expanded="false" aria-controls="dock-lista" aria-label="Juega con Seeu" title="Juega con Seeu"><span class="ico-abrir" aria-hidden="true">🦈</span><span class="ico-cerrar" aria-hidden="true">✕</span></button>
+      <input id="texto" type="text" placeholder="Escríbele a Seeu…" maxlength="500" enterkeyhint="send" aria-label="Mensaje">
+      <button id="btn-mic" type="button" class="mic" title="Hablar" aria-label="Hablar por micrófono" hidden>🎤</button>
+      <button id="btn-enviar" type="submit" class="enviar" aria-label="Enviar">➤</button>
+    </form>
+  </div>
   <p id="aviso" class="aviso">Soy una IA, no una persona. Lo que escribes se guarda solo en este navegador.</p>
 </main>
 
