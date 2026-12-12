@@ -238,3 +238,129 @@ body.jugando .historial{padding-bottom:calc(var(--alto-juego) + 8px)}
   .comida,.btn-jugar,.juego-tarjeta,.juego-mov,.juego-opcion{transition:none}
   .juego-tarjeta:active,.juego-mov:active,.juego-opcion:active,.btn-jugar:active{transform:none}
 }
+
+/* =====================================================================
+   Tema «collage» (propuesta gato_collage): terracota + crema, Nunito,
+   tarjeta con borde oscuro grueso, plano y sin sombras, pestañas abajo.
+   La mascota (SVG) no se toca: sus colores van fijos en el propio SVG.
+   ===================================================================== */
+:root{
+  --terracota:#C86D51;--coral:#E87A64;--primario:#9E432B;--en-primario:#FFFFFF;
+  --sup:#FAF3E8;--sup-baja:#F3E9D9;--sup-media:#ECE0CD;
+  --tinta:#2C1D18;--tinta-var:#5E4A42;--contorno:#D8C7B4;
+  /* remapeo de las variables antiguas */
+  --azul:var(--tinta);--blanco:var(--sup);--fondo:var(--sup-baja);--celeste:var(--coral);--amarillo:var(--primario);
+  --margen:12px;--borde:4px;--alto-tabs:70px;
+}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;display:inline-block;width:1em;height:1em;line-height:1;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:middle;font-size:1.35rem;-webkit-font-smoothing:antialiased}
+body{background:var(--terracota);color:var(--tinta);font-family:"Nunito",system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-weight:500}
+button{font-family:inherit}
+
+/* tarjeta-dispositivo */
+.app{margin:var(--margen) auto;width:calc(100% - 2*var(--margen));background:var(--sup);border:var(--borde) solid var(--tinta);border-radius:36px;padding:12px 14px 0;overflow:hidden;position:relative}
+.cab{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;padding:2px 2px 6px}
+.cab-marca{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--tinta-var)}
+.cab-punto{width:10px;height:10px;border-radius:50%;background:var(--coral)}
+.cab-der{display:flex;align-items:center;gap:6px}
+.chip{font-size:13px;font-weight:600;color:var(--primario);background:var(--sup-baja);padding:4px 10px;border-radius:999px}
+.btn-ajustes{position:static;width:36px;height:36px;border:0;border-radius:50%;background:var(--sup-baja);color:var(--tinta-var);box-shadow:none;opacity:1;display:grid;place-items:center}
+.btn-ajustes .material-symbols-outlined{font-size:1.2rem}
+
+/* escena + onda coral (se anima cuando Seeu habla) */
+.escena{height:clamp(140px,28dvh,270px)}
+.onda{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:center;gap:5px;height:28px;padding:0 14px;border-radius:18px;background:var(--sup-baja);opacity:0;transition:opacity .2s;pointer-events:none}
+.onda i{display:block;width:5px;height:18px;border-radius:999px;background:var(--coral);transform-origin:center;animation:onda 1.3s ease-in-out infinite;animation-play-state:paused}
+.onda i:nth-child(2){animation-delay:140ms}.onda i:nth-child(3){animation-delay:280ms}.onda i:nth-child(4){animation-delay:420ms}.onda i:nth-child(5){animation-delay:560ms}.onda i:nth-child(6){animation-delay:700ms}.onda i:nth-child(7){animation-delay:840ms}
+#tiburon.habla ~ .onda{opacity:1}
+#tiburon.habla ~ .onda i{animation-play-state:running}
+@keyframes onda{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+.estado{color:var(--tinta-var)}
+.btn-voz{top:2px;background:var(--sup-baja);box-shadow:none}
+
+/* chat: burbujas planas */
+.historial{padding-bottom:62px}
+.burbuja{font-size:15px;line-height:22px}
+.burbuja.bot{background:var(--sup-baja);box-shadow:none;color:var(--tinta)}
+.burbuja.yo{background:var(--primario);color:var(--en-primario)}
+.burbuja.sistema{color:var(--tinta-var)}
+.checkin-opciones button{background:var(--sup);color:var(--tinta)}
+
+/* botón de ayuda flotante: plano con contorno oscuro (estilo collage) */
+.btn-ayuda{box-shadow:none;border:3px solid var(--tinta);font-weight:800}
+.btn-ayuda:active{box-shadow:none}
+
+/* burbujas de acciones y compositor */
+.acciones .bola{background:var(--sup-baja);box-shadow:none}
+.acciones button:active .bola{background:var(--coral)}
+.acciones small{color:var(--tinta-var)}
+.compositor{padding-bottom:2px}
+.compositor input{border:0;border-radius:18px;background:var(--sup-baja);color:var(--tinta);font-family:inherit;font-weight:500}
+.compositor input:focus-visible{outline:2px solid var(--primario);outline-offset:1px}
+.compositor button{border:0;border-radius:18px;background:var(--sup-baja);color:var(--tinta)}
+.compositor .burbuja-toggle{box-shadow:none;background:var(--sup-baja)}
+.zona-inferior.abierto .burbuja-toggle{background:var(--coral);color:var(--en-primario)}
+.compositor .enviar{background:var(--primario);color:var(--en-primario)}
+.aviso{color:var(--tinta-var);opacity:1;font-size:11px;margin:4px 0 2px}
+
+/* pestañas inferiores */
+.pestanas{flex:0 0 var(--alto-tabs);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-top:2px solid var(--contorno);margin:0 -2px;padding:7px 0 calc(7px + env(safe-area-inset-bottom))}
+.pestanas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:8px;background:none;color:var(--tinta-var);font-size:13px;font-weight:600;min-height:44px;transition:background .15s ease-out,color .15s ease-out}
+.pestanas button[aria-current="page"]{background:var(--primario);color:var(--en-primario)}
+.pestanas button[aria-current="page"] .material-symbols-outlined{font-variation-settings:'FILL' 1}
+
+/* paneles (ayuda, consentimiento, ajustes): hoja crema con borde oscuro */
+.panel{background:rgba(44,29,24,.55)}
+.tarjeta{background:var(--sup);border:var(--borde) solid var(--tinta);border-bottom:0;border-radius:36px 36px 0 0}
+.tarjeta h2{font-weight:800}
+.llamar{background:var(--sup-baja);border:0;border-radius:18px;color:var(--tinta)}
+.cerrar,.primario{border:0;border-radius:18px;background:var(--sup-baja);color:var(--tinta)}
+.primario{background:var(--primario);color:var(--en-primario)}
+.privacidad{background:var(--sup-baja);color:var(--tinta-var)}
+.resultado{background:var(--sup-media);border:0;color:var(--tinta)}
+.tarjeta input{border:2px solid var(--contorno);border-radius:14px;background:var(--sup)}
+
+/* juego: HUD como chip y hoja dentro de la tarjeta, sobre las pestañas */
+.hud{background:var(--sup-baja);box-shadow:none;color:var(--primario);font-weight:700}
+.btn-jugar{display:none}
+.juego{
+  bottom:calc(var(--margen) + var(--borde) + var(--alto-tabs) + env(safe-area-inset-bottom));
+  width:min(calc(640px - 2*var(--borde)),calc(100% - 2*(var(--margen) + var(--borde))));
+  background:var(--sup);border-top:3px solid var(--tinta);border-radius:28px 28px 0 0;box-shadow:none;padding:0 14px}
+.juego-cab h2{font-weight:800}
+.juego-salir{background:var(--primario);color:var(--en-primario);border-radius:18px}
+.juego-tarjeta,.juego-mov,.juego-opcion{background:var(--sup-baja);box-shadow:none;color:var(--tinta)}
+.juego-tarjeta small{color:var(--tinta-var);opacity:1}
+.juego-pri{background:var(--primario);color:var(--en-primario);box-shadow:none;border-radius:18px}
+.juego-opcion.correcta{background:var(--coral);color:var(--en-primario)}
+.bandeja{background:var(--sup-baja)}
+.comida{background:var(--sup);box-shadow:none;border:2px solid var(--contorno)}
+.comida-fantasma{box-shadow:none;border-color:var(--tinta)}
+#tiburon.boca-cerca{filter:drop-shadow(0 0 12px rgba(232,122,100,.9))}
+body.jugando .flotantes{bottom:calc(var(--alto-juego) + var(--margen) + var(--borde) + var(--alto-tabs) + 8px)}
+
+@media (max-width:500px){
+  :root{--margen:6px;--borde:3px}
+  .app{border-radius:28px;padding:10px 10px 0}
+  .tarjeta{border-radius:28px 28px 0 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .onda i{animation:none}
+  .pestanas button{transition:none}
+}
+
+/* ---- Chat inspirado en «Habitación de Michi»: escena enmarcada + leyenda, cuidado plano ---- */
+body.jugando .historial{padding-bottom:62px}
+.escena{flex-direction:column;align-items:stretch;background:var(--sup-baja);border:2px solid var(--contorno);border-radius:28px;overflow:hidden;height:clamp(170px,31dvh,300px)}
+#tiburon{flex:1;min-height:0;height:auto;align-self:center}
+.estado{position:static;flex:0 0 auto;display:flex;align-items:center;gap:8px;text-align:left;padding:8px 14px;background:var(--sup);border-top:2px solid var(--contorno);font-size:14px;line-height:20px;color:var(--tinta);opacity:1;min-height:38px}
+.estado::before{content:"";flex:0 0 10px;height:10px;border-radius:50%;background:var(--coral)}
+.estado:empty::after{content:"¿Cómo estuvo tu día? Cuéntame.";color:var(--tinta-var)}
+.onda{bottom:46px}
+.btn-voz{top:8px;left:8px;background:var(--sup)}
+.hud{top:8px;background:var(--sup)}
+/* acciones de cuidado: burbujas planas con ícono; las dos primeras con color como en la propuesta */
+.acciones .bola .material-symbols-outlined{font-size:1.45rem;color:var(--tinta)}
+.acciones button:nth-child(1) .bola{background:var(--primario)}
+.acciones button:nth-child(1) .bola .material-symbols-outlined{color:var(--en-primario)}
+.acciones button:nth-child(2) .bola{background:var(--coral)}
+.acciones button:nth-child(2) .bola .material-symbols-outlined{color:#282828}

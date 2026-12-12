@@ -3,14 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8ED1F0">
+<meta name="theme-color" content="#C86D51">
 <title>Seeu — me importas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400..700,0..1&display=block" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes">⚙️</button>
 
 <main class="app">
+  <header class="cab">
+    <div class="cab-marca"><span class="cab-punto" aria-hidden="true"></span><span id="cab-titulo">Seeu · Escucha</span></div>
+    <div class="cab-der">
+      <span class="chip">Me importas</span>
+      <button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
+    </div>
+  </header>
   <section class="escena" id="escena" aria-label="Seeu, mascota tiburón">
     <!-- Avatar inline: formas tomadas de assets/mascota/tiburon_sheet.svg (cuerpo + ojos + boca separados) -->
     <svg id="tiburon" class="f-feliz" viewBox="0 0 400 400" role="img" aria-label="Seeu, el tiburón">
@@ -113,6 +123,7 @@
       </g>
       <g id="burbujas"></g>
     </svg>
+    <div class="onda" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div id="estado" class="estado" aria-live="polite"></div>
     <button type="button" id="btn-voz" class="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
   </section>
@@ -127,12 +138,12 @@
 
     <!-- Burbujas desplegables con las acciones de Seeu (se abren con la burbuja 🦈) -->
     <div id="dock-lista" class="acciones" role="group" aria-label="Juega con Seeu" hidden>
-      <button type="button" data-cmd="salta" style="--i:0"><span class="bola">⬆️</span><small>Salta</small></button>
-      <button type="button" data-cmd="come" style="--i:1"><span class="bola">🐟</span><small>Come</small></button>
-      <button type="button" data-cmd="duerme" style="--i:2"><span class="bola">💤</span><small>Duerme</small></button>
-      <button type="button" data-cmd="nada" style="--i:3"><span class="bola">🌊</span><small>Nada</small></button>
-      <button type="button" data-cmd="baila" style="--i:4"><span class="bola">🎶</span><small>Baila</small></button>
-      <button type="button" data-cmd="saluda" style="--i:5"><span class="bola">👋</span><small>Saluda</small></button>
+      <button type="button" data-cmd="salta" style="--i:0"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></span><small>Salta</small></button>
+      <button type="button" data-cmd="come" style="--i:1"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">restaurant</span></span><small>Come</small></button>
+      <button type="button" data-cmd="duerme" style="--i:2"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">bedtime</span></span><small>Duerme</small></button>
+      <button type="button" data-cmd="nada" style="--i:3"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">pool</span></span><small>Nada</small></button>
+      <button type="button" data-cmd="baila" style="--i:4"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">music_note</span></span><small>Baila</small></button>
+      <button type="button" data-cmd="saluda" style="--i:5"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">waving_hand</span></span><small>Saluda</small></button>
     </div>
 
     <form id="form" class="compositor" autocomplete="off">
@@ -143,6 +154,11 @@
     </form>
   </div>
   <p id="aviso" class="aviso">Soy una IA, no una persona. Lo que escribes se guarda solo en este navegador.</p>
+  <nav class="pestanas" aria-label="Secciones">
+    <button type="button" data-tab="escucha" aria-current="page"><span class="material-symbols-outlined" aria-hidden="true">chat_bubble</span><span>Escucha</span></button>
+    <button type="button" data-tab="habitat"><span class="material-symbols-outlined" aria-hidden="true">pets</span><span>Hábitat</span></button>
+    <button type="button" data-tab="juegos"><span class="material-symbols-outlined" aria-hidden="true">stadia_controller</span><span>Juegos</span></button>
+  </nav>
 </main>
 
 <!-- Panel de ayuda -->
