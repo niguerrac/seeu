@@ -34,8 +34,6 @@ export async function streamReply(
         max_tokens: config.llm.maxTokens,
         output_config: { effort: config.llm.effort },
         system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
         messages,
       },
       { signal },

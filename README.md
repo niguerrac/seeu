@@ -14,7 +14,7 @@ node server.js
 # abrir http://localhost:3000
 ```
 
-Variables opcionales: `MODEL` (por defecto `claude-sonnet-5-5`) y `PORT`.
+Variables opcionales: `MODEL` (por defecto `claude-haiku-5-5`) y `PORT`.
 La clave solo vive en el servidor; nunca llega al navegador. El historial del chat queda solo en el navegador (localStorage) y el servidor no registra el contenido de los mensajes.
 El prompt de la mascota está en `public/system.md`: se puede editar sin tocar código (reiniciar el server para aplicar).
 

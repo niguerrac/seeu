@@ -13,7 +13,7 @@ export const config = {
   publicDir: process.env.PUBLIC_DIR,
 
   llm: {
-    model: process.env.LLM_MODEL ?? process.env.MODEL ?? "claude-sonnet-5-5",
+    model: process.env.LLM_MODEL ?? process.env.MODEL ?? "claude-haiku-5-5",
     effort: (process.env.LLM_EFFORT ?? "low") as "low" | "medium" | "high",
     maxTokens: num("LLM_MAX_TOKENS", 1024),
     historyTurns: num("LLM_HISTORY_TURNS", 20),

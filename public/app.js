@@ -429,7 +429,7 @@
 
   // ======================= API: key en el navegador o server =======================
   const KEY_LS = 'seeu.apikey';
-  const MODELO = 'claude-sonnet-5-5';
+  const MODELO = 'claude-haiku-5-5';
   let systemPrompt = '';
   // Fuente única del prompt: public/system.md (el server también lo lee de ahí). Ruta relativa para Pages.
   const systemListo = fetch('system.md').then((r) => (r.ok ? r.text() : '')).then((t) => { systemPrompt = t; }).catch(() => {});
@@ -444,7 +444,7 @@
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: MODELO, max_tokens: 400, system, messages: mensajes }),
+        body: JSON.stringify({ model: MODELO, max_tokens: 1024, output_config: { effort: 'low' }, system, messages: mensajes }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((d.error && d.error.message) || 'error ' + r.status);

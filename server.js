@@ -25,8 +25,8 @@ function cargarEnv() {
 cargarEnv();
 
 const PORT = Number(process.env.PORT) || 3000;
-const MODEL = process.env.MODEL || 'claude-sonnet-5-5';
-const MAX_TOKENS = 400;
+const MODEL = process.env.MODEL || 'claude-haiku-5-5';
+const MAX_TOKENS = 1024; // Haiku 5.5 piensa (adaptive) y el pensamiento cuenta dentro de max_tokens
 
 function leerSystem() {
   try { return fs.readFileSync(path.join(PUBLIC, 'system.md'), 'utf8'); }
@@ -95,7 +95,7 @@ async function manejarChat(req, res) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, system, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: 'low' }, system, messages }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) {
