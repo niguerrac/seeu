@@ -562,8 +562,22 @@
       if (!r.ok) throw new Error((d.error && d.error.message) || 'error ' + r.status);
       const bloques = d.content || [];
       procesarAlertas(bloques.filter((b) => b.type === 'tool_use' && b.name === 'reportar_alerta').map((b) => b.input || {}));
-      const txt = bloques.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-      return txt || (bloques.some((b) => b.type === 'tool_use') ? TEXTO_CONTENCION : '');
+      let txt = bloques.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      const usos = bloques.filter((b) => b.type === 'tool_use');
+      if (!txt && usos.length) {
+        // Segunda vuelta: confirmamos la herramienta para que responda con texto a la persona.
+        try {
+          const r2 = await fetch(destinoAPI(key), {
+            method: 'POST',
+            headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+            body: JSON.stringify({ model: modeloPara(key), max_tokens: 1024, output_config: { effort: 'low' }, system, tools: [HERRAMIENTA_ALERTA],
+              messages: mensajes.concat([{ role: 'assistant', content: bloques }, { role: 'user', content: usos.map((u) => ({ type: 'tool_result', tool_use_id: u.id, content: 'Aviso registrado. Ahora responde a la persona con calidez.' })) }]) }),
+          });
+          const d2 = await r2.json().catch(() => ({}));
+          if (r2.ok) txt = (d2.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+        } catch (_) { /* cae al texto de contención */ }
+      }
+      return txt || (usos.length ? TEXTO_CONTENCION : '');
     }
     // MODO SERVER: ruta relativa (funciona bajo /HackaConce/). En Pages no existe -> 404.
     let r;

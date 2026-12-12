@@ -121,7 +121,21 @@ async function manejarChat(req, res) {
       console.error('Anthropic respondió', r.status, out && out.error && out.error.type);
       return json(res, 502, { error: `la API respondió con error (${r.status}${out.error && out.error.message ? ': ' + out.error.message : ''})` });
     }
-    const text = (out.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+    let text = (out.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+    const usos = (out.content || []).filter((b) => b.type === 'tool_use');
+    if (!text && usos.length) {
+      // Segunda vuelta: confirmamos la herramienta para que el modelo responda con texto a la persona.
+      try {
+        const r2 = await fetch(BASE_URL + '/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+          body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: 'low' }, system, tools: [HERRAMIENTA_ALERTA],
+            messages: messages.concat([{ role: 'assistant', content: out.content }, { role: 'user', content: usos.map((u) => ({ type: 'tool_result', tool_use_id: u.id, content: 'Aviso registrado. Ahora responde a la persona con calidez.' })) }]) }),
+        });
+        const out2 = await r2.json().catch(() => ({}));
+        if (r2.ok) text = (out2.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      } catch (_) { /* se usa el texto de contención del front */ }
+    }
     const alertas = (out.content || []).filter((b) => b.type === 'tool_use' && b.name === 'reportar_alerta')
       .map((b) => b.input || {}).filter((a) => a.categoria && a.nivel)
       .map((a) => ({ categoria: a.categoria, nivel: a.nivel, motivo_breve: String(a.motivo_breve || '').slice(0, 80) }));
