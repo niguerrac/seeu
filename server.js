@@ -27,7 +27,10 @@ function cargarEnv() {
 cargarEnv();
 
 const PORT = Number(process.env.PORT) || 3000;
-const MODEL = process.env.MODEL || 'claude-haiku-5-5';
+// Key de Anthropic (sk-ant-...) → API directa. Key temporal de la hackathon (sk-...) → proxy de la organización.
+const _KEY = (process.env.ANTHROPIC_API_KEY || '').trim();
+const BASE_URL = (process.env.ANTHROPIC_BASE_URL || (/^sk-ant-/.test(_KEY) || !_KEY ? 'https://api.anthropic.com' : 'https://panel-production-0ee4.up.railway.app')).replace(/\/+$/, '');
+const MODEL = process.env.MODEL || (BASE_URL === 'https://api.anthropic.com' ? 'claude-haiku-5-5' : 'claude-sonnet-5-5');
 const MAX_TOKENS = 1024; // Haiku 5.5 piensa (adaptive) y el pensamiento cuenta dentro de max_tokens
 
 function leerSystem() {
@@ -94,7 +97,7 @@ async function manejarChat(req, res) {
   const system = SYSTEM_BASE + (hora ? `\n\n(Hora local de la persona: ${hora}.)` : '');
 
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await fetch(BASE_URL + '/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: 'low' }, system, messages }),
