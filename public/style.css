@@ -20,7 +20,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 .burbuja.yo{align-self:flex-end;background:var(--celeste);border-bottom-right-radius:5px}
 .burbuja.sistema{align-self:center;background:transparent;font-size:.85rem;opacity:.7}
 
-.atajos{display:flex;gap:6px;padding:6px 0;overflow-x:auto}
+.atajos{display:flex;gap:6px;padding:6px 0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.atajos::-webkit-scrollbar{display:none}
 .atajos button{flex:0 0 auto;background:var(--blanco);border:2px solid var(--celeste);border-radius:999px;padding:6px 12px;min-height:38px}
 .atajos #btn-voz{margin-left:auto}
 
@@ -57,7 +58,8 @@ button{font:inherit;cursor:pointer;color:inherit}
 /* caras */
 .parte{display:none}
 #tiburon.f-feliz .para-feliz,#tiburon.f-contenta .para-contenta,#tiburon.f-hablando .para-hablando,
-#tiburon.f-preocupada .para-preocupada,#tiburon.f-cuido .para-cuido,#tiburon.f-dormida .para-dormida{display:inline}
+#tiburon.f-preocupada .para-preocupada,#tiburon.f-cuido .para-cuido,#tiburon.f-dormida .para-dormida,
+#tiburon.f-bostezo .para-bostezo,#tiburon.f-sueno .para-sueno{display:inline}
 #boca-anim{display:none;transform-box:fill-box;transform-origin:center}
 #tiburon.habla #boca > .parte{display:none!important}
 #tiburon.habla #boca-anim{display:inline;animation:habla .26s ease-in-out infinite alternate}
@@ -107,8 +109,40 @@ button{font:inherit;cursor:pointer;color:inherit}
   70%{transform:translate(215px,230px) scale(.8) rotate(0)}
   100%{transform:translate(200px,232px) scale(.05);opacity:0}}
 
+/* ---- Nuevas partes: grupos animables (WAAPI desde app.js) y vista de perfil ---- */
+#tiburon{overflow:hidden}
+#nado,#giro,#cola,#aleta-i,#aleta-d,#cola-p,#aleta-p,#lado-cuerpo{transform-box:view-box}
+#nado,#giro{transform-origin:200px 350px}
+#cola{transform-origin:300px 305px}
+#aleta-i{transform-origin:92px 280px}
+#aleta-d{transform-origin:308px 280px}
+#burbujas circle{transform-origin:center}
+#lado{display:none}
+#tiburon.vista-p #frente{display:none}
+#tiburon.vista-p #lado{display:inline}
+#tiburon.vista-p #zzz{display:none}
+/* perfil: cola que se mueve siempre (suave) y mucho más al nadar */
+#cola-p{transform-origin:108px 242px;animation:cola-lenta 2.2s ease-in-out infinite alternate}
+#aleta-p{transform-origin:236px 262px;animation:aleta-lenta 3s ease-in-out infinite alternate}
+#lado-cuerpo{transform-origin:300px 238px}
+#tiburon.nada #cola-p{animation:cola-bate .34s ease-in-out -.12s infinite alternate}
+#tiburon.nada #aleta-p{animation:aleta-nada .5s ease-in-out infinite alternate}
+#tiburon.nada #lado-cuerpo{animation:ondula .68s ease-in-out infinite alternate}
+#tiburon.parpadea .ojo-p{transform-origin:center;transform:scaleY(.1)}
+.ojo-p{transition:transform .06s}
+/* bostezo */
+#boca-bostezo{transform-origin:50% 0}
+#tiburon.f-bostezo #boca-bostezo{animation:bosteza 2.2s ease-in-out both}
+@keyframes bosteza{0%{transform:scale(.3,.2)}25%,70%{transform:scale(1,1)}100%{transform:scale(.3,.2)}}
+@keyframes cola-lenta{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes cola-bate{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes aleta-lenta{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+@keyframes aleta-nada{from{transform:rotate(-10deg)}to{transform:rotate(12deg)}}
+@keyframes ondula{from{transform:rotate(-2.4deg) translateY(-2px)}to{transform:rotate(2.4deg) translateY(2px)}}
+
 @media (prefers-reduced-motion:reduce){
-  #resp,#vaiven{animation:none!important}
+  #resp,#vaiven,#cola-p,#aleta-p,#lado-cuerpo,#tiburon.nada #cola-p,#tiburon.nada #aleta-p,#tiburon.nada #lado-cuerpo{animation:none!important}
+  #tiburon.f-bostezo #boca-bostezo{animation:none!important;transform:none}
 }
 
 /* Ajustes */
