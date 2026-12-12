@@ -8,11 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="barra">
-  <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
-  <button id="btn-adulto" class="btn-adulto" type="button">🟡 Avisar a mi adulto</button>
-  <button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes">⚙️</button>
-</header>
+<button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes">⚙️</button>
 
 <main class="app">
   <section class="escena" id="escena" aria-label="Seeu, mascota tiburón">
@@ -122,14 +118,30 @@
 
   <section id="historial" class="historial" aria-live="polite"></section>
 
-  <div class="atajos">
-    <button type="button" data-cmd="salta">⬆️ Salta</button>
-    <button type="button" data-cmd="come">🐟 Come</button>
-    <button type="button" data-cmd="duerme">💤 Duerme</button>
-    <button type="button" data-cmd="nada">🌊 Nada</button>
-    <button type="button" data-cmd="baila">🎶 Baila</button>
-    <button type="button" data-cmd="saluda">👋 Saluda</button>
-    <button type="button" id="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
+  <div class="zona-inferior">
+    <!-- Botones de ayuda flotantes: siempre visibles, a un toque, sobre el dock -->
+    <div class="flotantes" role="group" aria-label="Ayuda">
+      <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
+      <button id="btn-adulto" class="btn-adulto" type="button">🟡 Avisar a mi adulto</button>
+    </div>
+
+    <!-- Dock desplegable con las acciones de Seeu -->
+    <div id="dock" class="dock">
+      <div class="dock-cabecera">
+        <button id="dock-toggle" class="dock-toggle" type="button" aria-expanded="false" aria-controls="dock-lista">
+          🦈 Juega con Seeu <span class="chev" aria-hidden="true">▴</span>
+        </button>
+        <button type="button" id="btn-voz" class="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
+      </div>
+      <div id="dock-lista" class="atajos" hidden>
+        <button type="button" data-cmd="salta">⬆️ Salta</button>
+        <button type="button" data-cmd="come">🐟 Come</button>
+        <button type="button" data-cmd="duerme">💤 Duerme</button>
+        <button type="button" data-cmd="nada">🌊 Nada</button>
+        <button type="button" data-cmd="baila">🎶 Baila</button>
+        <button type="button" data-cmd="saluda">👋 Saluda</button>
+      </div>
+    </div>
   </div>
 
   <form id="form" class="compositor" autocomplete="off">
