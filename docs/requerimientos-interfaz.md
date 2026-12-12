@@ -5,7 +5,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 
 > Las reglas de puntos y energía quedaron documentadas en [`docs/diseno-juego.md`](diseno-juego.md), según lo implementado (antes eran supuestos de `arquitectura.md` §6.2).
 
-## Estado de avance (actualizado 14:17) — **todo cerrado**
+## Estado de avance (actualizado 14:35) — **todo cerrado**
 
 | Bloque | Estado | Commit |
 |---|---|---|
@@ -20,6 +20,8 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 | Rediseño «collage», alumno: tarjeta crema, Nunito, pestañas Escucha · Hábitat · Juegos, escena enmarcada con leyenda («Habitación de Michi») | ✅ Hecho | `0c3d077` |
 | Rediseño «collage», adulto (formal y minimalista): fondo crema, chips, íconos Material, sin emojis, tabla de notas con marca «BAJO» | ✅ Hecho | (ver log) |
 | Alumno minimalista: sin marco exterior, casi sin bordes, juego en caja flotante sobre las pestañas | ✅ Hecho | (ver log) |
+| A5 Caja «Mis notas» del alumno (pestaña inferior, notas y asistencia ficticias, «Por reforzar» con texto) | ✅ Hecho | (ver log) |
+| Adulto alineado al alumno: sin bordes, superficies tonales, pestaña activa terracota | ✅ Hecho | (ver log) |
 
 ---
 
@@ -88,3 +90,10 @@ Los adultos usan una vista **sin mascota ni juego**. La destinataria del aviso e
 
 ## Quitado del alcance
 - ~~Panel «Avisar a mi adulto»~~. Ahora solo existe «Necesito ayuda», que dentro de su panel incluye «Avisar a la psicóloga de mi colegio» (simulado), el \*4141 y Fono Infancia. Ya está en `main` (`ef1cb28`).
+
+### A5. Caja «Mis notas»
+- [x] Botón «Mis notas» en las pestañas inferiores que abre una caja flotante.
+- [x] Muestra promedio, asistencia y la lista de asignaturas (datos **ficticios**, mismos que ve el adulto: `public/notas-datos.js`).
+- [x] Ramos bajo 4,0 o con asistencia bajo 85 % se marcan con color **y** el texto «Por reforzar», con un mensaje amable, sin castigo.
+- [x] «Necesito ayuda» queda encima de la caja; Escape o «Salir» la cierran.
+

@@ -306,7 +306,7 @@
   // Escucha = chat; Hábitat = cuidar a Seeu (bandeja de comida); Juegos = menú de minijuegos.
   const tabs = document.querySelectorAll('.pestanas [data-tab]');
   const cabTitulo = $('cab-titulo');
-  const NOMBRES = { escucha: 'Escucha', habitat: 'Hábitat', juegos: 'Juegos' };
+  const NOMBRES = { escucha: 'Escucha', habitat: 'Hábitat', juegos: 'Juegos', notas: 'Mis notas' };
   let tabActual = 'escucha';
   function marcarTab(t) {
     tabActual = t;
@@ -315,6 +315,7 @@
   }
   tabs.forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.tab;
+    if (t === 'notas') return; // lo maneja notas.js
     if (t === 'escucha') { if (!panel.hidden) salirJuego(); marcarTab('escucha'); const i = $('texto'); if (i) i.focus({ preventScroll: true }); return; }
     if (panel.hidden) abrirJuego();
     if (t === 'habitat') bandeja(); else menu();
@@ -324,7 +325,8 @@
   if ('ResizeObserver' in window) new ResizeObserver(() => {
     document.documentElement.style.setProperty('--alto-caja', panel.offsetHeight + 'px');
   }).observe(panel);
+  window.__pestanas = { marcar: marcarTab, salirJuego: () => { if (!panel.hidden) salirJuego(); } };
   // si el juego se cierra por otra vía (Salir, Escape), vuelve a Escucha
-  new MutationObserver(() => { if (panel.hidden && tabActual !== 'escucha') marcarTab('escucha'); })
+  new MutationObserver(() => { if (panel.hidden && (tabActual === 'habitat' || tabActual === 'juegos')) marcarTab('escucha'); })
     .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 })();

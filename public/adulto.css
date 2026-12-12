@@ -1,4 +1,4 @@
-/* Seeu · Entorno del adulto. Sistema "collage" en versión sobria:
+/* Seeu · Entorno del adulto. Sistema "collage" en versión sobria (ver bloque final: sin bordes, como el alumno):
  * paleta crema/terracota, Nunito, bordes oscuros, sin sombras ni degradados. */
 :root{
   --terracota:#C86D51;
@@ -203,3 +203,34 @@ h1{margin:0;font-size:22px;line-height:1.1;font-weight:800;letter-spacing:-.2px}
   .tarjeta{padding:24px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* =====================================================================
+   Minimalista y profesional, alineado con la web del alumno:
+   mismo fondo crema, superficies tonales en vez de bordes, primario terracota.
+   ===================================================================== */
+body{background:var(--superficie)}
+.cabecera{border-top:0}
+.cabecera-in{border-bottom:0}
+.marca-chip{border:0;background:var(--primario)}
+.rotulo-sim{border:0;background:var(--superficie-baja);color:var(--primario)}
+.pestanas{background:var(--superficie-baja)}
+.pestanas button{border:0}
+.pestanas button[aria-selected="true"]{background:var(--primario);color:#fff}
+.tarjeta{border:0;background:var(--superficie-baja)}
+.privacidad{border:0;background:transparent;padding-left:4px;padding-right:4px}
+.aviso.n-verde,.aviso.n-amarillo,.aviso.n-rojo{background:var(--superficie-baja)}
+.n-verde .nivel,.n-amarillo .nivel,.n-rojo .nivel{background:var(--superficie)}
+.ficha{border-top:0}
+.ficha div{border-bottom:1px solid var(--superficie-media)}
+.ficha div:last-child{border-bottom:0}
+.btn{border:0}
+.confirmar,.primario{background:var(--superficie)}
+.confirmar.recibido{border:0}
+.conexion{border:0}
+.conexion input{border:0;background:var(--superficie)}
+.resumen div{border:0}
+.tabla-notas th{border-bottom:1px solid var(--contorno)}
+.tabla-notas td{border-bottom:1px solid var(--superficie-media)}
+.leyenda{border-top:0;padding-top:0}
+.resumen div{background:var(--superficie)}
+.cabecera{background:var(--superficie)}
