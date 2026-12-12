@@ -89,6 +89,12 @@
       ["Maximiliano T.", "8° Básico", [B, B, B, B, B, B, B], [], 1, [], 0, 96]
     ];
     var asistencia = { "8° Básico": 93, "1° Medio A": 88, "2° Medio B": 91 };
+    // Demo en vivo (?vivo=1): pocos estudiantes, todos estables y sin alertas; las alertas llegan desde el chat.
+    if (new URLSearchParams(location.search).has("vivo")) {
+      base = base.slice(0, 5).map(function (f) {
+        return [f[0], f[1], [B, B, B, B, B, B, B], f[3].map(function () { return "bien"; }), f[4], [], 0, f[7]];
+      });
+    }
     var estudiantes = base.map(function (f, i) {
       var hist = dias(f[2]);
       return {
