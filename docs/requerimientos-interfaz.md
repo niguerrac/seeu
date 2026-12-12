@@ -33,7 +33,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 - [x] **Pedir ayuda nunca suma ni resta puntos.**
 - [x] Las caras `preocupada` y `cuido` de la mascota son **solo para seguridad**, nunca para «perdiste».
 - [x] Botones de al menos **44 px** de alto, para el dedo.
-- [x] Paleta: celeste `#8ED1F0`, blanco `#FFFFFF`, azul oscuro `#1F2A44`, rojo `#C0392B` y amarillo `#F5C542` (ayuda).
+- [x] Paleta (de la primera versión de la mascota): `#8ED1F0`, blanco `#FFFFFF`, azul oscuro `#1F2A44`, rojo `#C0392B` y amarillo `#F5C542` (ayuda).
 - [x] **Estilo: se adopta la propuesta «collage»** (`gato_collage_vistas_de_pesta_as.html`): terracota, crema, Nunito, bordes oscuros gruesos y pestañas abajo; el adulto en versión formal y minimalista. Antes: El Issue pide un diseño plano, sin sombras y con bordes gruesos. La interfaz actual de `main` usa burbujas sin borde con sombra suave, a pedido de Marco. Las pantallas nuevas siguen el estilo actual de `main` mientras el equipo no decida otra cosa.
 - [x] Respetar `prefers-reduced-motion`.
 

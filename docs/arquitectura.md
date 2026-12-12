@@ -156,7 +156,7 @@ Estudiante escribe ─► Programa quita la identidad ─► IA consulta la base
 
 ### 5.1 Personalidad y estados
 
-La mascota es un personaje original, celeste con panza blanca y aletas, con seis estados:
+La mascota es un personaje original (hoy, un gato pixel art; el diseño puede cambiar) con estos estados:
 
 | Estado | Cuándo aparece |
 |---|---|
@@ -167,7 +167,7 @@ La mascota es un personaje original, celeste con panza blanca y aletas, con seis
 | 5 · Te cuido | Cuando ofrece ayuda o **deriva** a una persona (nivel rojo). |
 | 6 · A dormir | Inactividad, fin del día. |
 
-En la app se mueve: flota, mueve la cola y las aletas, parpadea y mueve la boca al hablar.
+En la app se mueve: tiene animaciones de reposo, saludo y sentado, cambia de pose según lo que hace y mueve la boca al hablar.
 
 ### 5.2 Cómo responde ante una nota baja (ejemplo: 3,8)
 

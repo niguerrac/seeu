@@ -1,6 +1,6 @@
 # Seeu — me importas (Hackaconce, Track 4)
 
-Seeu es un chatbot web con una mascota virtual (un tiburón) que acompaña a adolescentes. Es cariñosa y juguetona, **no adula** (valida la emoción, no la decisión dañina), es honesta en que es una IA y, ante señales de riesgo, **deriva a ayuda humana** (*4141 del Minsal, Fono Infancia 800 200 818 y a un adulto de confianza).
+Seeu es un chatbot web con una mascota virtual que acompaña a adolescentes. Es cariñosa y juguetona, **no adula** (valida la emoción, no la decisión dañina), es honesta en que es una IA y, ante señales de riesgo, **deriva a ayuda humana** (*4141 del Minsal, Fono Infancia 800 200 818 y a un adulto de confianza).
 
 Incluye avatar SVG animado (parpadeo, mirada que sigue el puntero, respiración, habla, salta, come, duerme, preocupada, te cuido), chat por texto y por voz (Web Speech API), botón fijo «Necesito ayuda ahora», que avisa a la psicóloga del colegio (simulado) y muestra el *4141.
 
