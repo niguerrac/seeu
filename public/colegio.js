@@ -49,7 +49,7 @@
   function ms(nombre) { var s = el("span", "ms", nombre); s.setAttribute("aria-hidden", "true"); return s; }
 
   /* ---------------- Pestañas (mismo patrón que adulto.js) ---------------- */
-  var tabs = [$("tab-resumen"), $("tab-estudiantes")];
+  var tabs = [$("tab-alertas"), $("tab-resumen"), $("tab-estudiantes")];
   function activar(t) {
     tabs.forEach(function (x) {
       var on = x === t;

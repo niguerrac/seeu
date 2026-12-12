@@ -94,3 +94,20 @@
   .dias{height:130px;gap:6px}
 }
 @media (prefers-reduced-motion:reduce){.est-der > .ms{transition:none}}
+
+/* ---- Alertas por categoría (solo categoría, nunca el contenido) ---- */
+.badge{margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:var(--primario);color:#fff;font-size:12px;font-weight:800;line-height:20px;display:inline-block;text-align:center}
+.badge:empty{display:none}
+.alertas{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.alerta{background:var(--superficie-baja);border-radius:var(--r-md);padding:14px 16px;display:grid;gap:8px}
+.alerta.confirmada{opacity:.6}
+.alerta-cab{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alerta-cab b{font-size:16px}
+.alerta small{color:var(--tinta-2);font-weight:600}
+.cat{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;color:#fff;white-space:nowrap}
+.cat-academico{background:#4A7BA6}.cat-psicologico{background:#8A5AA8}.cat-emocional{background:#D9A93A}.cat-social{background:#6E9B74}
+.urg{font-size:12px;font-weight:800;color:var(--primario)}
+.alerta-acc{display:flex;gap:8px;flex-wrap:wrap}
+.alerta-acc button,.alerta-acc a{min-height:40px;padding:0 14px;border:0;border-radius:999px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;cursor:pointer}
+.alerta-acc .llamar{background:var(--primario);color:#fff}
+.alerta-acc .confirmar{background:var(--superficie);color:var(--tinta)}

@@ -1,0 +1,57 @@
+// Seeu · Alertas para el equipo del colegio (psicóloga, orientación, profesor jefe).
+// SIMULACIÓN con datos ficticios. Cada alerta trae SOLO la categoría (académico,
+// psicológico, emocional, social), quién, curso, hora y origen. Nunca el contenido
+// de la conversación ni un puntaje de la persona.
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CAT = {
+    academico:   { txt: "Académico",   ico: "school" },
+    psicologico: { txt: "Psicológico", ico: "psychology" },
+    emocional:   { txt: "Emocional",   ico: "favorite" },
+    social:      { txt: "Social",      ico: "diversity_3" }
+  };
+  var ORIGEN = { boton: "Pidió ayuda desde la app", seeu: "Aviso de Seeu en la conversación" };
+  var ahora = Date.now(), MIN = 60000;
+  var alertas = [
+    { id: 1, quien: "Tomás P.", curso: "1° Medio A", cat: "psicologico", urgente: true, origen: "boton", hace: 4, tel: "+56900000001" },
+    { id: 2, quien: "Valentina R.", curso: "2° Medio B", cat: "emocional", urgente: false, origen: "seeu", hace: 38, tel: "+56900000002" },
+    { id: 3, quien: "Benjamín S.", curso: "1° Medio A", cat: "academico", urgente: false, origen: "seeu", hace: 95, tel: "+56900000003" },
+    { id: 4, quien: "Isidora M.", curso: "8° Básico", cat: "social", urgente: false, origen: "seeu", hace: 180, tel: "+56900000004" }
+  ];
+  var filtro = "todas";
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function ms(n) { var s = el("span", "ms", n); s.setAttribute("aria-hidden", "true"); return s; }
+  function hace(min) { return min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h"; }
+  function pintarFiltros() {
+    var cont = $("filtros-alerta"); if (!cont) return; cont.textContent = "";
+    [["todas", "Todas"]].concat(Object.keys(CAT).map(function (k) { return [k, CAT[k].txt]; })).forEach(function (f) {
+      var b = el("button", "filtro", f[1]); b.type = "button"; b.setAttribute("aria-pressed", String(filtro === f[0]));
+      b.addEventListener("click", function () { filtro = f[0]; pintarFiltros(); pintar(); });
+      cont.appendChild(b);
+    });
+  }
+  function pintar() {
+    var ul = $("lista-alertas"); if (!ul) return; ul.textContent = "";
+    var pend = alertas.filter(function (a) { return !a.ok; }).length;
+    var badge = $("badge-alertas"); if (badge) badge.textContent = pend ? String(pend) : "";
+    alertas.filter(function (a) { return filtro === "todas" || a.cat === filtro; }).forEach(function (a) {
+      var li = el("li", "alerta" + (a.ok ? " confirmada" : ""));
+      var cab = el("div", "alerta-cab");
+      var chip = el("span", "cat cat-" + a.cat); chip.appendChild(ms(CAT[a.cat].ico)); chip.appendChild(document.createTextNode(" " + CAT[a.cat].txt));
+      cab.appendChild(chip);
+      if (a.urgente) cab.appendChild(el("span", "urg", "● Prioritaria"));
+      cab.appendChild(el("b", null, a.quien + " · " + a.curso));
+      li.appendChild(cab);
+      li.appendChild(el("small", null, ORIGEN[a.origen] + " · " + hace(a.hace) + (a.ok ? " · Recepción confirmada" : "")));
+      var acc = el("div", "alerta-acc");
+      var tel = el("a", "llamar"); tel.href = "tel:" + a.tel; tel.appendChild(ms("call")); tel.appendChild(document.createTextNode("Llamar"));
+      var conf = el("button", "confirmar"); conf.type = "button"; conf.appendChild(ms(a.ok ? "task_alt" : "done")); conf.appendChild(document.createTextNode(a.ok ? "Confirmada" : "Confirmar recepción"));
+      conf.disabled = !!a.ok;
+      conf.addEventListener("click", function () { a.ok = true; pintar(); });
+      acc.appendChild(tel); acc.appendChild(conf); li.appendChild(acc);
+      ul.appendChild(li);
+    });
+  }
+  pintarFiltros(); pintar();
+})();
