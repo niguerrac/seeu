@@ -22,7 +22,8 @@
   var filtro = "todas";
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function ms(n) { var s = el("span", "ms", n); s.setAttribute("aria-hidden", "true"); return s; }
-  function hace(min) { return min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h"; }
+  function hace(min) { return min < 1 ? "hace instantes" : min < 60 ? "hace " + min + " min" : "hace " + Math.round(min / 60) + " h"; }
+  var nuevaId = null;
   function pintarFiltros() {
     var cont = $("filtros-alerta"); if (!cont) return; cont.textContent = "";
     [["todas", "Todas"]].concat(Object.keys(CAT).map(function (k) { return [k, CAT[k].txt]; })).forEach(function (f) {
@@ -36,11 +37,12 @@
     var pend = alertas.filter(function (a) { return !a.ok; }).length;
     var badge = $("badge-alertas"); if (badge) badge.textContent = pend ? String(pend) : "";
     alertas.filter(function (a) { return filtro === "todas" || a.cat === filtro; }).forEach(function (a) {
-      var li = el("li", "alerta" + (a.ok ? " confirmada" : ""));
+      var li = el("li", "alerta" + (a.ok ? " confirmada" : "") + (a.id === nuevaId ? " nueva" : ""));
       var cab = el("div", "alerta-cab");
       var chip = el("span", "cat cat-" + a.cat); chip.appendChild(ms(CAT[a.cat].ico)); chip.appendChild(document.createTextNode(" " + CAT[a.cat].txt));
       cab.appendChild(chip);
       if (a.urgente) cab.appendChild(el("span", "urg", "● Prioritaria"));
+      if (a.nivel) cab.appendChild(el("span", "nivel nivel-" + a.nivel, a.nivel === "rojo" ? "Rojo" : "Amarillo"));
       cab.appendChild(el("b", null, a.quien + " · " + a.curso));
       li.appendChild(cab);
       li.appendChild(el("small", null, ORIGEN[a.origen] + " · " + hace(a.hace) + (a.ok ? " · Recepción confirmada" : "")));
@@ -53,5 +55,16 @@
       ul.appendChild(li);
     });
   }
+  var seq = 100;
+  function recibir(m) {
+    if (!m || m.tipo !== "alerta" || !CAT[m.categoria]) return;
+    var rojo = m.nivel === "rojo";
+    seq++;
+    alertas.unshift({ id: seq, quien: "Estudiante demo", curso: "1° Medio A", cat: m.categoria, urgente: rojo, nivel: rojo ? "rojo" : "amarillo", origen: m.origen === "boton" ? "boton" : "seeu", hace: 0, tel: "+56900000000" });
+    nuevaId = seq; filtro = "todas"; pintarFiltros(); pintar();
+    setTimeout(function () { nuevaId = null; var n = document.querySelector(".alerta.nueva"); if (n) n.classList.remove("nueva"); }, 4000);
+  }
+  try { var bc = new BroadcastChannel("seeu-alertas"); bc.onmessage = function (e) { recibir(e.data); }; } catch (_) {}
+  window.addEventListener("message", function (e) { recibir(e.data); });
   pintarFiltros(); pintar();
 })();

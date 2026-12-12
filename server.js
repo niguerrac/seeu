@@ -80,6 +80,20 @@ function limpiarMensajes(raw) {
   return out;
 }
 
+const HERRAMIENTA_ALERTA = {
+  name: 'reportar_alerta',
+  description: 'Avisa al equipo del colegio según las reglas de "Alertas al colegio". No incluyas lo que escribió el estudiante.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      categoria: { type: 'string', enum: ['academico', 'psicologico', 'emocional', 'social'] },
+      nivel: { type: 'string', enum: ['amarillo', 'rojo'] },
+      motivo_breve: { type: 'string', description: 'Máximo 8 palabras, genérico, sin citar al estudiante.' },
+    },
+    required: ['categoria', 'nivel', 'motivo_breve'],
+  },
+};
+
 async function manejarChat(req, res) {
   const key = (process.env.ANTHROPIC_API_KEY || '').trim();
   if (!key) {
@@ -100,7 +114,7 @@ async function manejarChat(req, res) {
     const r = await fetch(BASE_URL + '/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: 'low' }, system, messages }),
+      body: JSON.stringify({ model: MODEL, max_tokens: MAX_TOKENS, output_config: { effort: 'low' }, system, messages, tools: [HERRAMIENTA_ALERTA], tool_choice: { type: 'auto' } }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -108,7 +122,10 @@ async function manejarChat(req, res) {
       return json(res, 502, { error: `la API respondió con error (${r.status}${out.error && out.error.message ? ': ' + out.error.message : ''})` });
     }
     const text = (out.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-    return json(res, 200, { text });
+    const alertas = (out.content || []).filter((b) => b.type === 'tool_use' && b.name === 'reportar_alerta')
+      .map((b) => b.input || {}).filter((a) => a.categoria && a.nivel)
+      .map((a) => ({ categoria: a.categoria, nivel: a.nivel, motivo_breve: String(a.motivo_breve || '').slice(0, 80) }));
+    return json(res, 200, { text, alertas });
   } catch (e) {
     console.error('Fallo de red hacia Anthropic:', e.message);
     return json(res, 502, { error: 'no se pudo contactar a la API de Anthropic' });
