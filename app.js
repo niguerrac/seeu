@@ -291,7 +291,7 @@
   }
   function tickReposo() {
     if (Date.now() < sigIdle) return;
-    const panelAbierto = !!document.querySelector('.panel:not([hidden])');
+    const panelAbierto = !!document.querySelector('.panel:not([hidden]), .juego:not([hidden])');
     if (document.hidden || dormida || hablando > 0 || masticando || animando || ocupado || panelAbierto || ultimaPulsacion()) { sigIdle = Date.now() + 3000; return; }
     const k = elegirReposo(); ultimoIdle = k;
     sigIdle = Date.now() + 12000 + Math.random() * 8000;
