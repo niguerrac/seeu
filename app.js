@@ -600,7 +600,7 @@
     try { await listo; }
     catch (e) {
       hablar(false); estadoEl.textContent = '';
-      if (seeu.burbujaBot) { seeu.burbujaBot.className = 'burbuja sistema'; seeu.burbujaBot.textContent = 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo de arriba.'; }
+      if (seeu.burbujaBot) { seeu.burbujaBot.className = 'burbuja sistema'; seeu.burbujaBot.textContent = 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo.'; }
       seeu.burbujaBot = null;
     }
   }
@@ -661,7 +661,7 @@
       espera.className = 'burbuja sistema';
       espera.textContent = e.message === 'SIN_KEY'
         ? 'Para conversar, pon tu key en ⚙️'
-        : 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo de arriba.';
+        : 'No pude responder ahora (' + e.message + '). Si necesitas ayuda ya, usa el botón rojo.';
       estadoEl.textContent = '';
       if (e.message !== 'SIN_KEY') caraTemporal('preocupada', 4000);
     } finally { ocupado = false; $('btn-enviar').disabled = false; }
@@ -669,6 +669,23 @@
 
   form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value; input.value = ''; enviar(t); });
   document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => enviar(b.dataset.cmd)));
+
+  // Dock desplegable de acciones (recuerda si quedó abierto)
+  const DOCK_LS = 'seeu.dock';
+  const dock = $('dock'), dockToggle = $('dock-toggle'), dockLista = $('dock-lista');
+  const setDock = (abierto) => {
+    dock.classList.toggle('abierto', abierto);
+    dockLista.hidden = !abierto;
+    dockToggle.setAttribute('aria-expanded', String(abierto));
+    try { localStorage.setItem(DOCK_LS, abierto ? '1' : '0'); } catch (_) {}
+  };
+  dockToggle.addEventListener('click', () => {
+    // si el chat estaba al final, que siga al final aunque el dock le quite alto
+    const alFinal = historialEl.scrollHeight - historialEl.scrollTop - historialEl.clientHeight < 40;
+    setDock(dockLista.hidden);
+    if (alFinal) historialEl.scrollTop = historialEl.scrollHeight;
+  });
+  setDock((() => { try { return localStorage.getItem(DOCK_LS) === '1'; } catch (_) { return false; } })());
 
   // ======================= VOZ (entrada) =======================
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
