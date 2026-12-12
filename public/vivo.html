@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seeu — demo en vivo</title>
+<style>
+  /* Demo en vivo: las dos apps a pantalla completa, sin marcos ni textos. Cada una con ancho de celular. */
+  html, body { margin: 0; height: 100%; background: #F6EFE6; overflow: hidden; }
+  .par { display: flex; justify-content: center; gap: 0; height: 100vh; }
+  .par iframe { width: min(50vw, 480px); height: 100vh; border: 0; display: block; background: #fff; }
+  .par iframe + iframe { border-left: 1px solid rgba(0, 0, 0, .08); }
+</style>
+</head>
+<body>
+<div class="par">
+  <iframe src="index.html?limpio=1" title="App del estudiante: Seeu" allow="microphone; autoplay"></iframe>
+  <iframe src="colegio.html?vivo=1" title="Seguimiento del colegio" allow="autoplay"></iframe>
+</div>
+</body>
+</html>
