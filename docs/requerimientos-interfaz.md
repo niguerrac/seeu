@@ -5,7 +5,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 
 > Las reglas de puntos y energía quedaron documentadas en [`docs/diseno-juego.md`](diseno-juego.md), según lo implementado (antes eran supuestos de `arquitectura.md` §6.2).
 
-## Estado de avance (actualizado 14:35) — **todo cerrado**
+## Estado de avance (actualizado 14:55) — **todo cerrado**
 
 | Bloque | Estado | Commit |
 |---|---|---|
@@ -22,6 +22,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 | Alumno minimalista: sin marco exterior, casi sin bordes, juego en caja flotante sobre las pestañas | ✅ Hecho | (ver log) |
 | A5 Caja «Mis notas» del alumno (pestaña inferior, notas y asistencia ficticias, «Por reforzar» con texto) | ✅ Hecho | (ver log) |
 | Adulto alineado al alumno: sin bordes, superficies tonales, pestaña activa terracota | ✅ Hecho | (ver log) |
+| B3 Seguimiento del colegio (`colegio.html`): resumen (KPIs, ánimo semanal, uso diario, por curso) y estudiantes (filtro, búsqueda, historial 7 días, señales, marcar aviso atendido); ficticio o backend real | ✅ Hecho y probado con backend local | (ver log) |
 
 ---
 
@@ -87,6 +88,14 @@ Los adultos usan una vista **sin mascota ni juego**. La destinataria del aviso e
 - [x] Puede ser una pestaña dentro de `adulto.html` o un archivo `public/notas.html`.
 
 ---
+
+
+### B3. Seguimiento del colegio (`public/colegio.html`)
+- [x] Mismo diseño: crema, Nunito, superficies tonales sin bordes, terracota como acento (reutiliza `adulto.css`).
+- [x] **Resumen:** estudiantes que usan Seeu, avisos sin atender, a acompañar, check-ins; ánimo de la semana (barra + número y % por categoría); uso diario 7 días; tabla por curso.
+- [x] **Estudiantes:** filtros (Todos / A acompañar / Estables), búsqueda, nivel con chip, mini historial de 7 días (altura + color), señales en lenguaje simple, «Marcar aviso como atendido».
+- [x] **Nunca muestra lo que escriben los estudiantes:** se descarta `excerpt`; solo niveles, check-ins, sesiones y códigos de señal traducidos.
+- [x] Datos ficticios por defecto; con clave staff usa `/api/dashboard`, `/api/students/:id/risk`, `/api/alerts` y `PATCH /api/alerts/:id` (probado con backend local).
 
 ## Quitado del alcance
 - ~~Panel «Avisar a mi adulto»~~. Ahora solo existe «Necesito ayuda», que dentro de su panel incluye «Avisar a la psicóloga de mi colegio» (simulado), el \*4141 y Fono Infancia. Ya está en `main` (`ef1cb28`).
