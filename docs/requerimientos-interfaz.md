@@ -3,9 +3,9 @@
 Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario de cambio de alcance), `docs/arquitectura.md` §6, §7 y §9, y `docs/plan.md`.
 **Congelamiento de código: 14:45.** Todo en `public/`, HTML/CSS/JS sin build, pensado primero para móvil.
 
-> `docs/diseno-juego.md`, que cita el Issue, **no existe en el repo**. Las reglas de puntos y energía de abajo son supuestos tomados de `arquitectura.md` §6.2, hasta que el equipo lo suba.
+> Las reglas de puntos y energía quedaron documentadas en [`docs/diseno-juego.md`](diseno-juego.md), según lo implementado (antes eran supuestos de `arquitectura.md` §6.2).
 
-## Estado de avance (actualizado 14:12)
+## Estado de avance (actualizado 14:17) — **todo cerrado**
 
 | Bloque | Estado | Commit |
 |---|---|---|
@@ -15,7 +15,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 | A3 Bandeja de comida | ✅ Hecho | `e71d622` |
 | A4 Integración | ✅ Probado en 375 px y escritorio | `e71d622` |
 | B1 Aviso del adulto (simulado) | ✅ Hecho | `cfc35b1`, `c102187` |
-| B1 Conexión a alertas reales del backend | 🟡 Programada; falta probarla con el `STAFF_TOKEN` | `cfc35b1` |
+| B1 Conexión a alertas reales del backend | ✅ Probada de punta a punta (carga inicial, aviso en tiempo real por `/ws/staff`, «Confirmar recepción» → `PATCH` `acknowledged`, clave inválida rechazada, sin `excerpt`) | `cfc35b1` |
 | B2 Notas para padres y docentes | ✅ Hecho (pestaña en `adulto.html#notas`) | `cfc35b1` |
 | Rediseño «collage», alumno: tarjeta crema, Nunito, pestañas Escucha · Hábitat · Juegos, escena enmarcada con leyenda («Habitación de Michi») | ✅ Hecho | `0c3d077` |
 | Rediseño «collage», adulto (formal y minimalista): fondo crema, chips, íconos Material, sin emojis, tabla de notas con marca «BAJO» | ✅ Hecho | (ver log) |
@@ -78,7 +78,7 @@ Los adultos usan una vista **sin mascota ni juego**. La destinataria del aviso e
 - [x] Botones **Llamar** (`tel:` a un número ficticio) y **Confirmar recepción**. Al confirmar, el aviso cambia a estado «Recibido» con la hora.
 - [x] Texto visible: «No se comparte lo que hablamos».
 - [x] **Nunca muestra el chat.**
-- [ ] 🟡 (programado, sin probar con token real) Opcional: si se sirve desde el backend, escuchar `/ws/staff` y `PATCH /api/alerts/:id` (ver `backend/docs/API.md`), mostrando solo nivel y hora y nunca `excerpt`. Si no hay backend, usa datos ficticios fijos.
+- [x] (probado con backend local y clave de prueba) Opcional: si se sirve desde el backend, escuchar `/ws/staff` y `PATCH /api/alerts/:id` (ver `backend/docs/API.md`), mostrando solo nivel y hora y nunca `excerpt`. Si no hay backend, usa datos ficticios fijos.
 
 ### B2. Vista de notas para padres y docentes — opcional, si da el tiempo
 - [x] Lista de asignaturas con nota y asistencia de un estudiante ficticio. Sin mascota.
