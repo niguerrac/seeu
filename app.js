@@ -670,17 +670,17 @@
   form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value; input.value = ''; enviar(t); });
   document.querySelectorAll('[data-cmd]').forEach((b) => b.addEventListener('click', () => enviar(b.dataset.cmd)));
 
-  // Dock desplegable de acciones (recuerda si quedó abierto)
+  // Burbujas desplegables de acciones (recuerda si quedaron abiertas)
   const DOCK_LS = 'seeu.dock';
-  const dock = $('dock'), dockToggle = $('dock-toggle'), dockLista = $('dock-lista');
+  const zona = $('zona'), dockToggle = $('dock-toggle'), dockLista = $('dock-lista');
   const setDock = (abierto) => {
-    dock.classList.toggle('abierto', abierto);
+    zona.classList.toggle('abierto', abierto);
     dockLista.hidden = !abierto;
     dockToggle.setAttribute('aria-expanded', String(abierto));
     try { localStorage.setItem(DOCK_LS, abierto ? '1' : '0'); } catch (_) {}
   };
   dockToggle.addEventListener('click', () => {
-    // si el chat estaba al final, que siga al final aunque el dock le quite alto
+    // si el chat estaba al final, que siga al final aunque las burbujas le quiten alto
     const alFinal = historialEl.scrollHeight - historialEl.scrollTop - historialEl.clientHeight < 40;
     setDock(dockLista.hidden);
     if (alFinal) historialEl.scrollTop = historialEl.scrollHeight;
