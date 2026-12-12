@@ -22,14 +22,17 @@
         <path id="cuerpo" d="M200 110 C290 110 330 200 325 270 C320 335 265 350 200 350 C135 350 80 335 75 270 C70 200 110 110 200 110 Z"/>
         <clipPath id="recorte"><use href="#cuerpo"/></clipPath>
       </defs>
+      <g id="nado">
       <ellipse id="sombra" cx="200" cy="372" rx="95" ry="10" fill="#1F2A44" opacity=".12"/>
-      <g id="salto"><g id="resp"><g id="vaiven">
+      <g id="salto"><g id="resp"><g id="vaiven"><g id="giro">
+      <!-- VISTA FRONTAL -->
+      <g id="frente">
         <g id="cuerpo-g">
           <g stroke="#1F2A44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
             <path id="cola" d="M300 300 Q345 285 360 245 Q362 285 335 300 Q365 315 365 345 Q340 320 300 318 Z" fill="#8ED1F0"/>
             <path d="M165 118 Q200 50 240 70 Q225 95 235 125 Z" fill="#8ED1F0"/>
-            <path d="M85 270 Q50 280 45 310 Q75 305 95 295 Z" fill="#8ED1F0"/>
-            <path d="M315 270 Q350 280 355 310 Q325 305 305 295 Z" fill="#8ED1F0"/>
+            <path id="aleta-i" d="M85 270 Q50 280 45 310 Q75 305 95 295 Z" fill="#8ED1F0"/>
+            <path id="aleta-d" d="M315 270 Q350 280 355 310 Q325 305 305 295 Z" fill="#8ED1F0"/>
           </g>
           <use href="#cuerpo" fill="#8ED1F0"/>
           <g clip-path="url(#recorte)">
@@ -47,7 +50,7 @@
           <g class="parte para-contenta para-cuido" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
             <path d="M146 200 Q160 182 174 200"/><path d="M226 200 Q240 182 254 200"/>
           </g>
-          <g class="parte para-dormida" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
+          <g class="parte para-dormida para-bostezo para-sueno" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
             <path d="M146 198 Q160 210 174 198"/><path d="M226 198 Q240 210 254 198"/>
           </g>
           <g class="parte para-preocupada" fill="none" stroke="#1F2A44" stroke-width="7" stroke-linecap="round">
@@ -63,14 +66,39 @@
           <g class="parte para-hablando"><ellipse cx="200" cy="232" rx="16" ry="13" fill="#1F2A44"/></g>
           <path class="parte para-preocupada" d="M178 236 Q189 226 200 236 Q211 246 222 236" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
           <path class="parte para-cuido" d="M184 228 Q200 242 216 228" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
-          <ellipse class="parte para-dormida" cx="200" cy="234" rx="8" ry="6" fill="#1F2A44"/>
+          <ellipse class="parte para-dormida para-sueno" cx="200" cy="234" rx="8" ry="6" fill="#1F2A44"/>
+          <ellipse id="boca-bostezo" class="parte para-bostezo" cx="200" cy="228" rx="17" ry="23" fill="#1F2A44"/>
           <!-- boca que se anima al hablar o masticar (reemplaza a la de la cara) -->
           <ellipse id="boca-anim" cx="200" cy="232" rx="15" ry="12" fill="#1F2A44"/>
         </g>
 
         <!-- corazón de "te cuido" -->
         <path id="corazon" class="parte para-cuido" d="M200 315 C185 300 170 290 178 278 C185 268 197 272 200 280 C203 272 215 268 222 278 C230 290 215 300 200 315 Z" fill="#8ED1F0" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
-      </g></g></g>
+      </g>
+      <!-- VISTA DE PERFIL (mira a la derecha; el giro con scaleX la voltea) -->
+      <g id="lado">
+        <defs>
+          <path id="cuerpo-p" d="M322 240 C322 190 280 160 215 160 C150 160 112 200 100 236 C112 276 150 308 215 308 C282 308 322 290 322 240 Z"/>
+          <clipPath id="recorte-p"><use href="#cuerpo-p"/></clipPath>
+        </defs>
+        <g id="lado-cuerpo">
+          <g stroke="#1F2A44" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+            <path id="cola-p" d="M112 238 Q72 226 48 168 Q46 224 76 242 Q50 262 54 310 Q86 284 112 250 Z" fill="#8ED1F0"/>
+            <path id="dorsal-p" d="M246 170 Q238 116 168 98 Q184 140 176 176 Z" fill="#8ED1F0"/>
+          </g>
+          <use href="#cuerpo-p" fill="#8ED1F0"/>
+          <g clip-path="url(#recorte-p)">
+            <ellipse cx="215" cy="322" rx="125" ry="56" fill="#FFFFFF" stroke="#1F2A44" stroke-width="8"/>
+          </g>
+          <use href="#cuerpo-p" fill="none" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M250 212 Q243 232 250 252 M232 214 Q225 232 232 250" fill="none" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>
+          <path id="aleta-p" d="M238 262 Q224 302 170 322 Q194 288 198 258 Z" fill="#8ED1F0" stroke="#1F2A44" stroke-width="8" stroke-linejoin="round"/>
+          <g class="ojo-p"><circle cx="284" cy="212" r="12" fill="#1F2A44"/><circle cx="288" cy="208" r="4" fill="#FFFFFF"/></g>
+          <path d="M318 254 Q302 268 284 257" fill="none" stroke="#1F2A44" stroke-width="6" stroke-linecap="round"/>
+        </g>
+      </g>
+      </g></g></g></g>
+      </g>
 
       <!-- zzz -->
       <g id="zzz" font-family="Segoe UI, Arial, sans-serif" font-weight="700" fill="#1F2A44">
@@ -88,6 +116,7 @@
         <circle cx="12" cy="-4" r="3.5" fill="#1F2A44"/>
         <path d="M-6 -8 Q-12 0 -6 8" fill="none" stroke="#1F2A44" stroke-width="3.5" stroke-linecap="round"/>
       </g>
+      <g id="burbujas"></g>
     </svg>
     <div id="estado" class="estado" aria-live="polite"></div>
   </section>
@@ -98,6 +127,9 @@
     <button type="button" data-cmd="salta">⬆️ Salta</button>
     <button type="button" data-cmd="come">🐟 Come</button>
     <button type="button" data-cmd="duerme">💤 Duerme</button>
+    <button type="button" data-cmd="nada">🌊 Nada</button>
+    <button type="button" data-cmd="baila">🎶 Baila</button>
+    <button type="button" data-cmd="saluda">👋 Saluda</button>
     <button type="button" id="btn-voz" title="Silenciar voz" aria-pressed="false">🔊</button>
   </div>
 
