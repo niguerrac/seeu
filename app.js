@@ -486,7 +486,11 @@
 
   // ======================= API: key en el navegador o server =======================
   const KEY_LS = 'seeu.apikey';
-  const MODELO = 'claude-haiku-5-5';
+  // Keys de Anthropic (sk-ant-...) van directo; las keys temporales de la hackathon (sk-...) van por el proxy de la organización.
+  const PROXY_HACKATHON = 'https://panel-production-0ee4.up.railway.app';
+  const esKeyAnthropic = (k) => /^sk-ant-/.test(k);
+  const destinoAPI = (k) => (esKeyAnthropic(k) ? 'https://api.anthropic.com' : PROXY_HACKATHON) + '/v1/messages';
+  const modeloPara = (k) => (esKeyAnthropic(k) ? 'claude-haiku-5-5' : 'claude-sonnet-5-5'); // el proxy no tiene Haiku 5.5
   let systemPrompt = '';
   // Fuente única del prompt: public/system.md (el server también lo lee de ahí). Ruta relativa para Pages.
   const systemListo = fetch('system.md').then((r) => (r.ok ? r.text() : '')).then((t) => { systemPrompt = t; }).catch(() => {});
@@ -498,10 +502,10 @@
       // MODO DEMO: llamada directa desde el navegador con la key del usuario (solo en su localStorage).
       await systemListo;
       const system = (systemPrompt || 'Eres Seeu, una gatita virtual cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
-      const r = await fetch('https://api.anthropic.com/v1/messages', {
+      const r = await fetch(destinoAPI(key), {
         method: 'POST',
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: MODELO, max_tokens: 1024, output_config: { effort: 'low' }, system, messages: mensajes }),
+        body: JSON.stringify({ model: modeloPara(key), max_tokens: 1024, output_config: { effort: 'low' }, system, messages: mensajes }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((d.error && d.error.message) || 'error ' + r.status);
