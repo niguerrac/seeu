@@ -331,12 +331,12 @@
     { accion: 'duerme', re: /\b(duerme|duermete|dormir|a dormir|descansa|a la cama)\b/, resp: 'Zzz… me voy a dormir un ratito 💤' },
     { accion: 'salta', re: /\b(salta|saltar|salto|brinca|brincar|salta de nuevo)\b/, resp: '¡Hop! 🦈' },
     { accion: 'come', re: /\b(come|comer|comida|alimenta|alimentar|dame de comer|a comer)\b|dale de comer/, resp: '¡Ñam ñam! 🐟' },
-    { accion: 'nada', re: /^(?!.*(no|ni|casi|sin|siento|hago|pasa)).*(nada|nadar|nadando)/, resp: '¡A nadar! 🌊' },
-    { accion: 'baila', re: /(baila|bailar|bailalo|baile)/, resp: '¡Mira cómo me muevo! 🎶' },
-    { accion: 'saluda', re: /(saluda|saludar|saludalo)/, resp: '¡Holaaa! 👋' },
+    { accion: 'nada', re: /^(?!.*\b(no|ni|casi|sin|siento|hago|pasa)\b).*\b(nada|nadar|nadando)\b/, resp: '¡A nadar! 🌊' },
+    { accion: 'baila', re: /\b(baila|bailar|bailalo|baile)\b/, resp: '¡Mira cómo me muevo! 🎶' },
+    { accion: 'saluda', re: /\b(saluda|saludar|saludalo)\b/, resp: '¡Holaaa! 👋' },
     { accion: 'gira', re: /^(gira|girar|giro|da una vuelta|dar una vuelta|date una vuelta|date vuelta)$/, resp: '¡Wiii! 🌀' },
     { accion: 'feliz', re: /^(feliz|se feliz|ponte feliz|alegrate|muestrame que estas feliz)$/, resp: '¡Qué lindo momento! 😊' },
-    { accion: 'burbujas', re: /(burbuja|burbujas|burbujitas|sopla burbujas)/, resp: '¡Blub blub! 🫧' },
+    { accion: 'burbujas', re: /\b(burbuja|burbujas|burbujitas|sopla burbujas)\b/, resp: '¡Blub blub! 🫧' },
   ];
   function comandoLocal(texto) {
     const t = norm(texto);
