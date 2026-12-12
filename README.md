@@ -1,6 +1,12 @@
 # Seeu — me importas (Hackaconce, Track 4)
 
-**▶ Pruébala aquí: https://niguerrac.github.io/seeu/** (pega la key en ⚙️ para conversar)
+**▶ Demo en vivo (las dos apps lado a lado): https://niguerrac.github.io/seeu/vivo.html**
+
+- App del estudiante sola: https://niguerrac.github.io/seeu/
+- Demo para capturas (con marcos de teléfono): https://niguerrac.github.io/seeu/demo.html
+- Video promocional: [assets/video/seeu_promo.mp4](assets/video/seeu_promo.mp4)
+
+En la demo de hoy el chat ya trae una key temporal de la hackathon; si pegas otra en ⚙️, se usa esa.
 
 Seeu es un chatbot web con una mascota virtual que acompaña a adolescentes. Es cariñosa y juguetona, **no adula** (valida la emoción, no la decisión dañina), es honesta en que es una IA y, ante señales de riesgo, **deriva a ayuda humana** (*4141 del Minsal, Fono Infancia 800 200 818 y a un adulto de confianza).
 
