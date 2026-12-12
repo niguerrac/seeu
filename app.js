@@ -503,6 +503,50 @@
   const systemListo = fetch('system.md').then((r) => (r.ok ? r.text() : '')).then((t) => { systemPrompt = t; }).catch(() => {});
   const getKey = () => { try { return (localStorage.getItem(KEY_LS) || '').trim(); } catch (_) { return ''; } };
 
+  // ======================= ALERTAS AL COLEGIO (demo) =======================
+  // Se publica SOLO {tipo, categoria, nivel, origen, at}. Nunca el texto del chat.
+  const HERRAMIENTA_ALERTA = {
+    name: 'reportar_alerta',
+    description: 'Avisa al equipo del colegio según las reglas de "Alertas al colegio". No incluyas lo que escribió el estudiante.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        categoria: { type: 'string', enum: ['academico', 'psicologico', 'emocional', 'social'] },
+        nivel: { type: 'string', enum: ['amarillo', 'rojo'] },
+        motivo_breve: { type: 'string', description: 'Máximo 8 palabras, genérico, sin citar al estudiante.' },
+      },
+      required: ['categoria', 'nivel', 'motivo_breve'],
+    },
+  };
+  const TEXTO_CONTENCION = 'Gracias por contármelo. Estoy aquí. Si quieres hablar con una persona, toca «Necesito ayuda».';
+  const CATS_OK = ['academico', 'psicologico', 'emocional', 'social'];
+  let canalAlertas = null;
+  try { canalAlertas = new BroadcastChannel('seeu-alertas'); } catch (_) { /* sin soporte */ }
+  function publicarAlerta(categoria, nivel, origen) {
+    if (!CATS_OK.includes(categoria)) return;
+    const msg = { tipo: 'alerta', categoria, nivel: nivel === 'rojo' ? 'rojo' : 'amarillo', origen: origen === 'boton' ? 'boton' : 'seeu', at: Date.now() };
+    try { if (canalAlertas) canalAlertas.postMessage(msg); } catch (_) {}
+    try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (_) {}
+  }
+  function procesarAlertas(lista) {
+    (lista || []).forEach((a) => { if (a && a.categoria) publicarAlerta(a.categoria, a.nivel, 'seeu'); });
+  }
+  // Respaldo (solo memoria de la sesión): 3.ª mención de una categoría -> alerta amarilla.
+  const mencionesSesion = { academico: 0, emocional: 0, social: 0 };
+  const PALABRAS_CAT = {
+    academico: /\b(prueba|examen|nota|notas|estudi\w*|tarea|tareas|reprob\w*|rojo en)\b/i,
+    emocional: /\b(triste|tristeza|rabia|ansios\w*|ansiedad|angustia|llor\w*|agobiad\w*)\b/i,
+    social: /\b(solo|sola|nadie|molest\w*|bullying|burl\w*|pelea\w*|peleé|excluy\w*)\b/i,
+  };
+  function respaldoAlertas(texto) {
+    Object.keys(PALABRAS_CAT).forEach((c) => {
+      if (!PALABRAS_CAT[c].test(texto || '')) return;
+      mencionesSesion[c]++;
+      if (mencionesSesion[c] === 3) publicarAlerta(c, 'amarillo', 'seeu');
+    });
+  }
+  window.__alertas = { publicarAlerta, respaldoAlertas }; // útil para depurar en consola
+
   async function pedirRespuesta(mensajes, hora) {
     const key = getKey();
     if (key) {
@@ -512,11 +556,14 @@
       const r = await fetch(destinoAPI(key), {
         method: 'POST',
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: modeloPara(key), max_tokens: 1024, output_config: { effort: 'low' }, system, messages: mensajes }),
+        body: JSON.stringify({ model: modeloPara(key), max_tokens: 1024, output_config: { effort: 'low' }, system, messages: mensajes, tools: [HERRAMIENTA_ALERTA], tool_choice: { type: 'auto' } }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error((d.error && d.error.message) || 'error ' + r.status);
-      return (d.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      const bloques = d.content || [];
+      procesarAlertas(bloques.filter((b) => b.type === 'tool_use' && b.name === 'reportar_alerta').map((b) => b.input || {}));
+      const txt = bloques.filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+      return txt || (bloques.some((b) => b.type === 'tool_use') ? TEXTO_CONTENCION : '');
     }
     // MODO SERVER: ruta relativa (funciona bajo /HackaConce/). En Pages no existe -> 404.
     let r;
@@ -528,7 +575,8 @@
       if (r.status === 503) throw new Error('SIN_KEY');
       throw new Error(d.error || 'error ' + r.status);
     }
-    return d.text || '';
+    procesarAlertas(d.alertas);
+    return d.text || (d.alertas && d.alertas.length ? TEXTO_CONTENCION : '');
   }
 
   // ======================= MODO SEEU (backend de monitoreo) =======================
@@ -706,6 +754,7 @@
 
     ocupado = true; $('btn-enviar').disabled = true;
     if (dormida) despertar(true);
+    respaldoAlertas(texto);
     historial.push({ role: 'user', content: texto });
     guardar(); burbuja('yo', texto);
     const espera = burbuja('bot', '…');
@@ -788,9 +837,11 @@
     if (seeu.activo) {
       const resp = await fetch('api/students/me/help-request', { method: 'POST', headers: authH(), body: JSON.stringify({ sessionId: seeu.sesion || undefined }) }).catch(() => null);
       r.textContent = resp && resp.ok ? 'Listo. Avisamos a la psicóloga de tu colegio para que te contacte. Mientras tanto, el *4141 está disponible.' : 'No pude enviar el aviso. Prueba de nuevo o usa el botón rojo.';
+      if (resp && resp.ok) publicarAlerta('psicologico', 'rojo', 'boton');
       r.hidden = false; $('btn-enviar-adulto').hidden = !(resp && resp.ok);
       return;
     }
+    publicarAlerta('psicologico', 'rojo', 'boton');
     r.textContent = 'Simulación: avisamos a la psicóloga de tu colegio para que te contacte. Mientras tanto, el *4141 está disponible.';
     r.hidden = false; $('btn-enviar-adulto').hidden = true;
   });
