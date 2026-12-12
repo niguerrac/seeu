@@ -2,6 +2,32 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const svg = $('tiburon'), ojos = $('ojos'), boca = $('boca');
+  // ---- Sprites de la gatita (public/mascota/*.png) según cara, acción y vista ----
+  const SPRITES = ['feliz','contenta','hablando','preocupada','cuido','dormida','perfil','camina','salta','come','saluda','bostezo'];
+  SPRITES.forEach((n) => { const im = new Image(); im.src = 'mascota/' + n + '.png'; });
+  let accionSprite = '', bocaAbierta = false;
+  function elegirSprite() {
+    const cl = svg.classList, f = (x) => cl.contains(x);
+    if (f('f-dormida') || f('f-sueno')) return 'dormida';
+    if (f('come') || f('mastica')) return 'come';
+    if (f('vista-p')) return f('nada') ? 'camina' : 'perfil';
+    if (accionSprite) return accionSprite;
+    if (f('f-bostezo')) return 'bostezo';
+    if (f('f-preocupada')) return 'preocupada';
+    if (f('f-cuido')) return 'cuido';
+    if (f('salta')) return 'salta';
+    if (f('habla') || f('f-hablando')) return bocaAbierta ? 'hablando' : 'feliz';
+    if (f('f-contenta')) return 'contenta';
+    return 'feliz';
+  }
+  function pintarSprite() {
+    const el = document.getElementById('sprite'); if (!el) return;
+    const src = 'mascota/' + elegirSprite() + '.png';
+    if (el.getAttribute('href') !== src) el.setAttribute('href', src);
+  }
+  new MutationObserver(pintarSprite).observe(svg, { attributes: true, attributeFilter: ['class'] });
+  setInterval(() => { if (svg.classList.contains('habla')) { bocaAbierta = !bocaAbierta; pintarSprite(); } else if (bocaAbierta) { bocaAbierta = false; pintarSprite(); } }, 190);
+  const SPRITE_ACCION = { saluda: 'saluda', baila: 'salta', feliz: 'salta', gira: 'contenta', burbujas: 'hablando' };
   const nado = $('nado'), giro = $('giro'), salto = $('salto'), cola = $('cola'), aletaD = $('aleta-d'), burbujasG = $('burbujas');
   const NS = 'http://www.w3.org/2000/svg';
   const mqRM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -243,6 +269,8 @@
   function ejecutar(nombre) {
     const f = acciones[nombre];
     if (!f) return;
+    accionSprite = SPRITE_ACCION[nombre] || ''; pintarSprite();
+    if (accionSprite) setTimeout(() => { accionSprite = ''; pintarSprite(); }, nombre === 'baila' ? 3200 : 1700);
     tocar();
     const g = nuevaAccion();
     Promise.resolve(f(g)).catch(() => {});
@@ -329,9 +357,9 @@
   const COMANDOS = [
     { accion: 'despierta', re: /\b(despierta|despiertate|despertar|arriba|levantate)\b/, resp: '¡Buenas! Ya desperté 🌊' },
     { accion: 'duerme', re: /\b(duerme|duermete|dormir|a dormir|descansa|a la cama)\b/, resp: 'Zzz… me voy a dormir un ratito 💤' },
-    { accion: 'salta', re: /\b(salta|saltar|salto|brinca|brincar|salta de nuevo)\b/, resp: '¡Hop! 🦈' },
+    { accion: 'salta', re: /\b(salta|saltar|salto|brinca|brincar|salta de nuevo)\b/, resp: '¡Hop! 🐱' },
     { accion: 'come', re: /\b(come|comer|comida|alimenta|alimentar|dame de comer|a comer)\b|dale de comer/, resp: '¡Ñam ñam! 🐟' },
-    { accion: 'nada', re: /^(?!.*\b(no|ni|casi|sin|siento|hago|pasa)\b).*\b(nada|nadar|nadando)\b/, resp: '¡A nadar! 🌊' },
+    { accion: 'nada', re: /^(?!.*\b(no|ni|casi|sin|siento|hago|pasa)\b).*\b(nada|nadar|nadando|camina|caminar|pasea|pasear|anda)\b/, resp: '¡A pasear! 🐾' },
     { accion: 'baila', re: /\b(baila|bailar|bailalo|baile)\b/, resp: '¡Mira cómo me muevo! 🎶' },
     { accion: 'saluda', re: /\b(saluda|saludar|saludalo)\b/, resp: '¡Holaaa! 👋' },
     { accion: 'gira', re: /^(gira|girar|giro|da una vuelta|dar una vuelta|date una vuelta|date vuelta)$/, resp: '¡Wiii! 🌀' },
@@ -341,7 +369,7 @@
   function comandoLocal(texto) {
     const t = norm(texto);
     if (!t || t.split(' ').length > 5) return null;
-    const limpio = t.replace(/\b(por favor|porfa|ya|ahora|tiburon|tibu|puedes|podrias|quiero que|que)\b/g, '').replace(/\s+/g, ' ').trim();
+    const limpio = t.replace(/\b(por favor|porfa|ya|ahora|tiburon|tibu|gatita|gatito|michi|puedes|podrias|quiero que|que)\b/g, '').replace(/\s+/g, ' ').trim();
     if (limpio.split(' ').length > 3) return null;
     return COMANDOS.find((c) => c.re.test(limpio)) || null;
   }
@@ -422,7 +450,7 @@
   }
   function pintarHistorial() {
     historialEl.textContent = '';
-    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🦈 Puedes contarme cómo estás o pedirme que salte, coma, nade, baile o duerma.');
+    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🐱 Puedes contarme cómo estás o pedirme que salte, coma, camine, baile o duerma.');
     for (const m of historial) burbuja(m.role === 'user' ? 'yo' : 'bot', m.content);
   }
 
@@ -469,7 +497,7 @@
     if (key) {
       // MODO DEMO: llamada directa desde el navegador con la key del usuario (solo en su localStorage).
       await systemListo;
-      const system = (systemPrompt || 'Eres Seeu, una mascota tiburón virtual cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
+      const system = (systemPrompt || 'Eres Seeu, una gatita virtual cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
       const r = await fetch('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },

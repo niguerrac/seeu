@@ -21,9 +21,9 @@
       <button id="btn-ajustes" class="btn-ajustes" type="button" title="Ajustes" aria-label="Ajustes"><span class="material-symbols-outlined" aria-hidden="true">settings</span></button>
     </div>
   </header>
-  <section class="escena" id="escena" aria-label="Seeu, mascota tiburón">
+  <section class="escena" id="escena" aria-label="Seeu, mascota gatita">
     <!-- Avatar inline: formas tomadas de assets/mascota/tiburon_sheet.svg (cuerpo + ojos + boca separados) -->
-    <svg id="tiburon" class="f-feliz" viewBox="0 0 400 400" role="img" aria-label="Seeu, el tiburón">
+    <svg id="tiburon" class="f-feliz" viewBox="0 0 400 400" role="img" aria-label="Seeu, la gatita">
       <defs>
         <path id="cuerpo" d="M200 110 C290 110 330 200 325 270 C320 335 265 350 200 350 C135 350 80 335 75 270 C70 200 110 110 200 110 Z"/>
         <clipPath id="recorte"><use href="#cuerpo"/></clipPath>
@@ -31,6 +31,7 @@
       <g id="nado">
       <ellipse id="sombra" cx="200" cy="372" rx="95" ry="10" fill="#1F2A44" opacity=".12"/>
       <g id="salto"><g id="resp"><g id="vaiven"><g id="giro">
+      <image id="sprite" href="mascota/feliz.png" x="45" y="68" width="310" height="310" preserveAspectRatio="xMidYMax meet" style="image-rendering:pixelated"/>
       <!-- VISTA FRONTAL -->
       <g id="frente">
         <g id="cuerpo-g">
@@ -136,7 +137,7 @@
       <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
     </div>
 
-    <!-- Burbujas desplegables con las acciones de Seeu (se abren con la burbuja 🦈) -->
+    <!-- Burbujas desplegables con las acciones de Seeu (se abren con la burbuja 🐱) -->
     <div id="dock-lista" class="acciones" role="group" aria-label="Juega con Seeu" hidden>
       <button type="button" data-cmd="salta" style="--i:0"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></span><small>Salta</small></button>
       <button type="button" data-cmd="come" style="--i:1"><span class="bola"><span class="material-symbols-outlined" aria-hidden="true">restaurant</span></span><small>Come</small></button>
@@ -147,7 +148,7 @@
     </div>
 
     <form id="form" class="compositor" autocomplete="off">
-      <button id="dock-toggle" type="button" class="burbuja-toggle" aria-expanded="false" aria-controls="dock-lista" aria-label="Juega con Seeu" title="Juega con Seeu"><span class="ico-abrir" aria-hidden="true">🦈</span><span class="ico-cerrar" aria-hidden="true">✕</span></button>
+      <button id="dock-toggle" type="button" class="burbuja-toggle" aria-expanded="false" aria-controls="dock-lista" aria-label="Juega con Seeu" title="Juega con Seeu"><span class="ico-abrir" aria-hidden="true">🐱</span><span class="ico-cerrar" aria-hidden="true">✕</span></button>
       <input id="texto" type="text" placeholder="Escríbele a Seeu…" maxlength="500" enterkeyhint="send" aria-label="Mensaje">
       <button id="btn-mic" type="button" class="mic" title="Hablar" aria-label="Hablar por micrófono" hidden>🎤</button>
       <button id="btn-enviar" type="submit" class="enviar" aria-label="Enviar">➤</button>
