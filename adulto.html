@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8ED1F0">
+<meta name="robots" content="noindex">
+<title>Seeu · Avisos para la psicóloga (simulación)</title>
+<link rel="stylesheet" href="adulto.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="titulo">
+    <h1>Seeu <span class="sub">· Psicóloga del colegio</span></h1>
+    <span class="rotulo-sim" role="note">Simulación</span>
+  </div>
+  <p class="nota-sim">Todos los datos de esta pantalla son ficticios.</p>
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button role="tab" id="tab-avisos" aria-controls="vista-avisos" aria-selected="true">Avisos</button>
+    <button role="tab" id="tab-notas" aria-controls="vista-notas" aria-selected="false" tabindex="-1">Notas</button>
+  </nav>
+</header>
+
+<main class="contenido">
+  <section id="vista-avisos" role="tabpanel" aria-labelledby="tab-avisos">
+    <p class="privacidad">🔒 No se comparte lo que hablamos. Este aviso solo trae lo necesario para contactar al estudiante.</p>
+
+    <div id="lista-avisos" class="lista" aria-live="polite"></div>
+
+    <details id="conexion" class="tarjeta conexion" hidden>
+      <summary>Conectar con el panel del colegio</summary>
+      <form id="form-token" autocomplete="off">
+        <label for="token">Clave del equipo (staff)</label>
+        <input id="token" type="password" placeholder="Clave del establecimiento" autocomplete="off">
+        <button type="submit" class="btn primario">Escuchar avisos</button>
+      </form>
+      <p id="estado-conexion" class="estado-conexion" aria-live="polite"></p>
+    </details>
+
+    <button type="button" id="reiniciar" class="reiniciar">Reiniciar simulación</button>
+  </section>
+
+  <section id="vista-notas" role="tabpanel" aria-labelledby="tab-notas" hidden>
+    <article class="tarjeta">
+      <h2 class="estudiante">Martina Rojas Fuentes <small>(ficticia)</small></h2>
+      <p class="datos">2° Medio B · Liceo Bahía Azul (ficticio) · Primer semestre</p>
+      <div class="resumen">
+        <div><span class="cifra" id="promedio">–</span><small>Promedio general</small></div>
+        <div><span class="cifra" id="asistencia">–</span><small>Asistencia</small></div>
+      </div>
+      <table class="tabla-notas">
+        <caption class="oculto">Notas y asistencia por asignatura</caption>
+        <thead><tr><th scope="col">Asignatura</th><th scope="col">Nota</th><th scope="col">Asistencia</th></tr></thead>
+        <tbody id="cuerpo-notas"></tbody>
+      </table>
+      <p class="leyenda">Escala de notas de 1,0 a 7,0. Se aprueba con 4,0. Asistencia mínima: 85 %.</p>
+    </article>
+  </section>
+</main>
+
+<template id="tpl-aviso">
+  <article class="tarjeta aviso">
+    <div class="aviso-top">
+      <span class="nivel"></span>
+      <span class="hora"></span>
+    </div>
+    <h2 class="nombre"></h2>
+    <dl class="ficha">
+      <div><dt>Curso</dt><dd class="curso"></dd></div>
+      <div><dt>Colegio</dt><dd class="colegio"></dd></div>
+      <div><dt>Teléfono</dt><dd class="telefono"></dd></div>
+    </dl>
+    <p class="estado-aviso" aria-live="polite"></p>
+    <div class="acciones">
+      <a class="btn llamar">📞 Llamar</a>
+      <button type="button" class="btn confirmar">Confirmar recepción</button>
+    </div>
+  </article>
+</template>
+
+<script src="adulto.js"></script>
+</body>
+</html>
