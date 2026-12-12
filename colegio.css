@@ -116,3 +116,5 @@
 .nivel-rojo{background:#c62828}.nivel-amarillo{background:#f9a825;color:#3a2a00}
 .alerta.nueva{animation:alerta-nueva 1.2s ease-out 3}
 @keyframes alerta-nueva{0%{box-shadow:0 0 0 0 rgba(198,40,40,.7);transform:scale(1.02)}100%{box-shadow:0 0 0 18px rgba(198,40,40,0);transform:scale(1)}}
+
+.alerta-vacia{list-style:none;padding:18px;text-align:center;color:var(--tinta-2);font-weight:600}

@@ -13,12 +13,14 @@
   };
   var ORIGEN = { boton: "Pidió ayuda desde la app", seeu: "Aviso de Seeu en la conversación" };
   var ahora = Date.now(), MIN = 60000;
+  var VIVO = new URLSearchParams(location.search).has('vivo'); // demo en vivo: parte sin alertas
   var alertas = [
     { id: 1, quien: "Tomás P.", curso: "1° Medio A", cat: "psicologico", urgente: true, origen: "boton", hace: 4, tel: "+56900000001" },
     { id: 2, quien: "Valentina R.", curso: "2° Medio B", cat: "emocional", urgente: false, origen: "seeu", hace: 38, tel: "+56900000002" },
     { id: 3, quien: "Benjamín S.", curso: "1° Medio A", cat: "academico", urgente: false, origen: "seeu", hace: 95, tel: "+56900000003" },
     { id: 4, quien: "Isidora M.", curso: "8° Básico", cat: "social", urgente: false, origen: "seeu", hace: 180, tel: "+56900000004" }
   ];
+  if (VIVO) alertas = [];
   var filtro = "todas";
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function ms(n) { var s = el("span", "ms", n); s.setAttribute("aria-hidden", "true"); return s; }
@@ -34,6 +36,7 @@
   }
   function pintar() {
     var ul = $("lista-alertas"); if (!ul) return; ul.textContent = "";
+    if (!alertas.length) { var vacia = document.createElement("li"); vacia.className = "alerta-vacia"; vacia.textContent = "Sin alertas por ahora."; ul.appendChild(vacia); }
     var pend = alertas.filter(function (a) { return !a.ok; }).length;
     var badge = $("badge-alertas"); if (badge) badge.textContent = pend ? String(pend) : "";
     alertas.filter(function (a) { return filtro === "todas" || a.cat === filtro; }).forEach(function (a) {

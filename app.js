@@ -446,6 +446,8 @@
   // ======================= CHAT =======================
   // historial: [{role:'user'|'assistant', content, local?:true}]
   let historial = [];
+  const MODO_LIMPIO = new URLSearchParams(location.search).has('limpio'); // demo en vivo: sin textos precargados
+  if (MODO_LIMPIO) { try { localStorage.removeItem(LS_KEY); } catch (_) {} }
   try { historial = JSON.parse(localStorage.getItem(LS_KEY) || '[]').filter((m) => m && typeof m.content === 'string'); } catch (_) { historial = []; }
   const guardar = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(historial.slice(-40))); } catch (_) {} };
 
@@ -457,7 +459,7 @@
   }
   function pintarHistorial() {
     historialEl.textContent = '';
-    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🐱 Puedes contarme cómo estás o pedirme que salte, coma, camine, baile o duerma.');
+    if (!historial.length && !MODO_LIMPIO) burbuja('bot', '¡Hola! Soy Seeu 🐱 Puedes contarme cómo estás o pedirme que salte, coma, camine, baile o duerma.');
     for (const m of historial) burbuja(m.role === 'user' ? 'yo' : 'bot', m.content);
   }
 
