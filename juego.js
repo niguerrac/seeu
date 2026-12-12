@@ -320,6 +320,10 @@
     if (t === 'habitat') bandeja(); else menu();
     marcarTab(t);
   }));
+  // «Necesito ayuda» flota justo encima de la caja del juego, según su alto real
+  if ('ResizeObserver' in window) new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--alto-caja', panel.offsetHeight + 'px');
+  }).observe(panel);
   // si el juego se cierra por otra vía (Salir, Escape), vuelve a Escucha
   new MutationObserver(() => { if (panel.hidden && tabActual !== 'escucha') marcarTab('escucha'); })
     .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
