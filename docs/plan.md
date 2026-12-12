@@ -17,7 +17,8 @@ Un solo recorrido, con datos ficticios, que se muestre en vivo en menos de 3 min
 
 - Mascota SVG animada (frente y perfil, nado, salta, come, duerme, baila, saluda, reposo).
 - Chat texto + voz, comandos locales, system prompt editable (`public/system.md`).
-- Botón «Necesito ayuda» (*4141, Fono Infancia) y «Avisar a mi adulto» (simulado).
+- Botón «Necesito ayuda»: avisa a la psicóloga del colegio (simulado) y muestra *4141 y Fono Infancia. Se quitó «Avisar a mi adulto».
+- Voz de Seeu: Paola (es-VE, Edge) con tono más agudo e infantil.
 - Demo publicada: https://niguerrac.github.io/seeu/ (key en ⚙️, solo en el navegador).
 
 ## Pendiente, por bloque

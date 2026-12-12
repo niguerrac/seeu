@@ -353,7 +353,7 @@
   function elegirVoz() {
     if (!synth) return;
     const v = synth.getVoices();
-    vozEs = v.find((x) => /^es[-_]CL/i.test(x.lang)) || v.find((x) => /^es/i.test(x.lang)) || null;
+    vozEs = v.find((x) => /paola/i.test(x.name)) || v.find((x) => /^es[-_]VE/i.test(x.lang)) || v.find((x) => /^es[-_]CL/i.test(x.lang)) || v.find((x) => /^es/i.test(x.lang)) || null;
   }
   if (synth) { elegirVoz(); synth.addEventListener && synth.addEventListener('voiceschanged', elegirVoz); }
   function pintarVoz() { btnVoz.textContent = silenciado ? '🔇' : '🔊'; btnVoz.setAttribute('aria-pressed', String(silenciado)); btnVoz.title = silenciado ? 'Activar voz' : 'Silenciar voz'; }
@@ -370,7 +370,7 @@
         const limpio = texto.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu, '').replace(/\*4141/g, 'asterisco 4 1 4 1');
         const u = new SpeechSynthesisUtterance(limpio);
         u.lang = (vozEs && vozEs.lang) || 'es-CL'; if (vozEs) u.voice = vozEs;
-        u.rate = 1.02; u.pitch = 1.15;
+        u.rate = 1.06; u.pitch = 1.65; // voz más infantil
         let fin = false; const listo = () => { if (!fin) { fin = true; resolve(); } };
         u.onend = listo; u.onerror = listo;
         setTimeout(listo, 30000);
@@ -692,8 +692,7 @@
   // ======================= AYUDA / ADULTO =======================
   const abrir = (id) => { $(id).hidden = false; };
   const cerrarTodo = () => { document.querySelectorAll('.panel').forEach((p) => { p.hidden = true; }); };
-  $('btn-ayuda').addEventListener('click', () => { abrir('panel-ayuda'); caraTemporal('cuido', 8000); });
-  $('btn-adulto').addEventListener('click', () => { $('adulto-resultado').hidden = true; $('btn-enviar-adulto').hidden = false; abrir('panel-adulto'); });
+  $('btn-ayuda').addEventListener('click', () => { $('adulto-resultado').hidden = true; $('btn-enviar-adulto').hidden = false; abrir('panel-ayuda'); caraTemporal('cuido', 8000); });
   document.querySelectorAll('[data-cerrar]').forEach((b) => b.addEventListener('click', cerrarTodo));
   document.querySelectorAll('.panel').forEach((p) => p.addEventListener('click', (e) => { if (e.target === p) cerrarTodo(); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarTodo(); });
@@ -703,11 +702,11 @@
     const r = $('adulto-resultado');
     if (seeu.activo) {
       const resp = await fetch('api/students/me/help-request', { method: 'POST', headers: authH(), body: JSON.stringify({ sessionId: seeu.sesion || undefined }) }).catch(() => null);
-      r.textContent = resp && resp.ok ? 'Listo. Avisamos al equipo de apoyo de tu colegio: 🟡 me vendría bien hablar' : 'No pude enviar el aviso. Prueba de nuevo o usa el botón rojo.';
+      r.textContent = resp && resp.ok ? 'Listo. Avisamos a la psicóloga de tu colegio para que te contacte. Mientras tanto, el *4141 está disponible.' : 'No pude enviar el aviso. Prueba de nuevo o usa el botón rojo.';
       r.hidden = false; $('btn-enviar-adulto').hidden = !(resp && resp.ok);
       return;
     }
-    r.textContent = 'Se envió a tu adulto de confianza: 🟡 me vendría bien hablar';
+    r.textContent = 'Simulación: avisamos a la psicóloga de tu colegio para que te contacte. Mientras tanto, el *4141 está disponible.';
     r.hidden = false; $('btn-enviar-adulto').hidden = true;
   });
 
