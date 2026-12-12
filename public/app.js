@@ -792,11 +792,29 @@
   const inKey = $('input-key'), estadoKey = $('estado-key');
   const pintarKey = () => { estadoKey.textContent = getKey() ? 'Hay una key guardada en este navegador.' : 'No hay key guardada.'; inKey.value = ''; };
   $('btn-ajustes').addEventListener('click', () => { pintarKey(); abrir('panel-ajustes'); });
-  $('btn-guardar-key').addEventListener('click', () => {
+  // Prueba la key con una llamada mínima antes de guardarla y dice si fue aceptada o rechazada.
+  async function probarKey(k) {
+    if (!/^sk-[A-Za-z0-9_-]{10,}$/.test(k)) return { ok: false, msg: 'Eso no parece una key: debe empezar con «sk-» (no pegues la URL de la guía).' };
+    try {
+      const r = await fetch(destinoAPI(k), {
+        method: 'POST',
+        headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: modeloPara(k), max_tokens: 5, messages: [{ role: 'user', content: 'hola' }] }),
+      });
+      if (r.ok) return { ok: true, msg: '✅ Key aceptada (' + modeloPara(k) + (esKeyAnthropic(k) ? ', Anthropic directo' : ', proxy de la hackathon') + '). Ya puedes conversar.' };
+      const d = await r.json().catch(() => ({}));
+      const m = (d.error && (d.error.message || d.error)) || ('error ' + r.status);
+      return { ok: false, msg: '❌ Key rechazada: ' + String(m).slice(0, 160) };
+    } catch (e) { return { ok: false, msg: '❌ No pude probar la key (¿sin conexión?): ' + e.message }; }
+  }
+  $('btn-guardar-key').addEventListener('click', async () => {
     const k = inKey.value.trim();
     if (!k) return;
-    try { localStorage.setItem(KEY_LS, k); } catch (_) {}
-    pintarKey();
+    const btn = $('btn-guardar-key'); btn.disabled = true; estadoKey.textContent = 'Probando la key…';
+    const res = await probarKey(k);
+    btn.disabled = false;
+    if (res.ok) { try { localStorage.setItem(KEY_LS, k); } catch (_) {} inKey.value = ''; }
+    estadoKey.textContent = res.msg;
   });
   $('btn-borrar-key').addEventListener('click', () => { try { localStorage.removeItem(KEY_LS); } catch (_) {} pintarKey(); });
 
