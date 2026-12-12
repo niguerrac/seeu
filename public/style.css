@@ -364,3 +364,27 @@ body.jugando .historial{padding-bottom:62px}
 .acciones button:nth-child(1) .bola .material-symbols-outlined{color:var(--en-primario)}
 .acciones button:nth-child(2) .bola{background:var(--coral)}
 .acciones button:nth-child(2) .bola .material-symbols-outlined{color:#282828}
+
+/* ---- Minimalista: sin marco exterior y casi sin bordes ---- */
+:root{--margen:0px;--borde:0px}
+body{background:var(--sup)}
+.app{margin:0 auto;width:100%;border:0;border-radius:0;padding:12px 16px 0}
+.escena{border:0}
+.estado{border-top:0;background:var(--sup-baja);padding-top:4px}
+.pestanas{border-top:0;margin:0}
+.btn-ayuda{border:0}
+.tarjeta{border:0}
+.tarjeta input{border:0;background:var(--sup-baja)}
+.comida{border:0}
+@media (max-width:500px){.app{border-radius:0;padding:10px 12px 0}}
+
+/* ---- Juego: caja flotante sobre las pestañas (ya no una hoja pegada al borde) ---- */
+:root{--alto-juego:min(46dvh,400px)}
+.juego{
+  left:12px;right:12px;bottom:calc(var(--alto-tabs) + 10px + env(safe-area-inset-bottom));
+  width:auto;max-width:600px;height:auto;max-height:var(--alto-juego);
+  border:0;border-radius:28px;background:var(--sup);
+  box-shadow:0 10px 32px rgba(44,29,24,.18);padding:4px 16px 0}
+.juego-cuerpo{padding-bottom:16px}
+.juego-sec{padding-left:0}
+body.jugando .flotantes{bottom:calc(var(--alto-caja,var(--alto-juego)) + var(--alto-tabs) + 20px + env(safe-area-inset-bottom))}

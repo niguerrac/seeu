@@ -5,7 +5,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 
 > `docs/diseno-juego.md`, que cita el Issue, **no existe en el repo**. Las reglas de puntos y energía de abajo son supuestos tomados de `arquitectura.md` §6.2, hasta que el equipo lo suba.
 
-## Estado de avance (actualizado 14:04)
+## Estado de avance (actualizado 14:12)
 
 | Bloque | Estado | Commit |
 |---|---|---|
@@ -19,6 +19,7 @@ Fuente: [Issue #1](https://github.com/niguerrac/seeu/issues/1) (y su comentario 
 | B2 Notas para padres y docentes | ✅ Hecho (pestaña en `adulto.html#notas`) | `cfc35b1` |
 | Rediseño «collage», alumno: tarjeta crema, Nunito, pestañas Escucha · Hábitat · Juegos, escena enmarcada con leyenda («Habitación de Michi») | ✅ Hecho | `0c3d077` |
 | Rediseño «collage», adulto (formal y minimalista): fondo crema, chips, íconos Material, sin emojis, tabla de notas con marca «BAJO» | ✅ Hecho | (ver log) |
+| Alumno minimalista: sin marco exterior, casi sin bordes, juego en caja flotante sobre las pestañas | ✅ Hecho | (ver log) |
 
 ---
 
