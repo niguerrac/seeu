@@ -2,6 +2,10 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const svg = $('tiburon'), ojos = $('ojos'), boca = $('boca');
+  const nado = $('nado'), giro = $('giro'), salto = $('salto'), cola = $('cola'), aletaD = $('aleta-d'), burbujasG = $('burbujas');
+  const NS = 'http://www.w3.org/2000/svg';
+  const mqRM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const RM = () => mqRM.matches;
   const historialEl = $('historial'), form = $('form'), input = $('texto');
   const btnMic = $('btn-mic'), btnVoz = $('btn-voz'), estadoEl = $('estado');
   const LS_KEY = 'tiburon.historial.v1';
@@ -16,7 +20,7 @@
 
   function setCara(c) {
     cara = c;
-    svg.classList.remove('f-feliz', 'f-contenta', 'f-hablando', 'f-preocupada', 'f-cuido', 'f-dormida');
+    svg.classList.remove('f-feliz', 'f-contenta', 'f-hablando', 'f-preocupada', 'f-cuido', 'f-dormida', 'f-bostezo', 'f-sueno');
     svg.classList.add('f-' + c);
   }
   function actualizarBoca() {
@@ -40,6 +44,106 @@
     svg.classList.remove(clase);
   }
 
+  // ---- Motor de animación: tokens de acción + Web Animations (livianas, cancelables) ----
+  let gen = 0;                  // cada acción nueva invalida a la anterior
+  let animando = false;         // hay una animación larga en curso (el reposo no interrumpe)
+  let escala = 1;               // escala X actual del grupo #giro (1 frente, ±1 perfil)
+  let nadoX = 0, dirN = 1;      // posición y dirección al nadar
+  const activas = new Set();
+  const vivo = (g) => g === gen;
+  const esp = async (ms, g) => { await sleep(ms); return vivo(g); };
+  function anim(el, kf, opt) {
+    const a = el.animate(kf, Object.assign({ fill: 'none' }, opt));
+    activas.add(a);
+    return a.finished.catch(() => {}).then(() => { activas.delete(a); });
+  }
+  function resetPose() {
+    nado.style.transform = ''; giro.style.transform = ''; nadoX = 0; escala = 1; dirN = 1;
+    svg.classList.remove('vista-p', 'nada', 'salta', 'come');
+    ojos.style.transform = ''; boca.style.transform = '';
+  }
+  function nuevaAccion() {
+    gen++; animando = false;
+    activas.forEach((a) => { try { a.cancel(); } catch (_) {} });
+    activas.clear(); clearTimeout(timerCara);
+    resetPose();
+    return gen;
+  }
+  const fin = (g) => { if (vivo(g)) animando = false; };
+
+  // Giro de frente <-> perfil con escala X rápida (anticipación + squash + rebote al abrir)
+  async function voltear(perfil, dir, g) {
+    const dest = perfil ? dir : 1, sgn = Math.sign(dest);
+    dirN = perfil ? dir : 1;
+    if (RM()) { svg.classList.toggle('vista-p', perfil); giro.style.transform = `scale(${dest},1)`; escala = dest; return; }
+    giro.style.transform = `scale(${.04 * Math.sign(escala || 1)},1.06)`;
+    await anim(giro, [{ transform: `scale(${escala},1)` }, { transform: `scale(${.04 * Math.sign(escala || 1)},1.06)` }], { duration: 110, easing: 'ease-in' });
+    if (!vivo(g)) return;
+    giro.style.transform = `scale(${.04 * sgn},1.06)`;
+    svg.classList.toggle('vista-p', perfil);
+    await anim(giro, [{ transform: `scale(${.04 * sgn},1.06)` }, { transform: `scale(${dest * 1.07},.95)`, offset: .65 }, { transform: `scale(${dest},1)` }], { duration: 200, easing: 'cubic-bezier(.3,.7,.4,1)' });
+    if (!vivo(g)) return;
+    giro.style.transform = `scale(${dest},1)`; escala = dest;
+  }
+
+  // Burbujitas con contorno (círculos blancos), suben con vaivén y "pop" final
+  function globito(x, y, r, dx, delay) {
+    if (burbujasG.childElementCount > 18) return;
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', r);
+    c.setAttribute('fill', '#FFFFFF'); c.setAttribute('stroke', '#1F2A44'); c.setAttribute('stroke-width', '5');
+    burbujasG.appendChild(c);
+    const subida = 90 + Math.random() * 70;
+    const kf = RM()
+      ? [{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0 }]
+      : [{ transform: 'translate(0px,0px) scale(.2)', opacity: 0 },
+         { transform: `translate(${dx * .3}px,${-subida * .25}px) scale(1)`, opacity: 1, offset: .15 },
+         { transform: `translate(${-dx * .4}px,${-subida * .6}px) scale(1)`, opacity: 1, offset: .5 },
+         { transform: `translate(${dx}px,${-subida}px) scale(1)`, opacity: 1, offset: .85 },
+         { transform: `translate(${dx * 1.1}px,${-subida * 1.08}px) scale(1.3)`, opacity: 0 }];
+    const a = c.animate(kf, { duration: 1800 + Math.random() * 700, delay: delay || 0, easing: 'ease-out', fill: 'both' });
+    a.onfinish = a.oncancel = () => c.remove();
+  }
+  const bocaXY = () => (svg.classList.contains('vista-p') ? [200 + dirN * 118 + nadoX, 254] : [200 + nadoX, 228]);
+  function soltarBurbujas(n, espacio) {
+    const [x, y] = bocaXY();
+    for (let i = 0; i < n; i++) globito(x + (Math.random() * 14 - 7), y, 7 + Math.random() * 8, (Math.random() * 2 - 1) * 34, i * (espacio || 160));
+  }
+
+  // Nado: tween con rAF (suave, y así las burbujas salen de donde está)
+  function nadarA(x1, ms, g, conBurbujas) {
+    return new Promise((res) => {
+      const x0 = nadoX, t0 = performance.now(); let ult = t0;
+      (function paso(t) {
+        if (!vivo(g)) return res();
+        const k = Math.min(1, (t - t0) / ms), e = .5 - .5 * Math.cos(Math.PI * k);
+        nadoX = x0 + (x1 - x0) * e;
+        const y = Math.sin((t - t0) / 240) * 3;
+        nado.style.transform = `translate(${nadoX.toFixed(1)}px,${y.toFixed(1)}px)`;
+        if (conBurbujas && t - ult > 600) { ult = t; const [bx, by] = bocaXY(); globito(bx - dirN * 12, by, 6 + Math.random() * 6, (Math.random() * 2 - 1) * 20, 0); }
+        if (k < 1) requestAnimationFrame(paso); else res();
+      })(t0);
+    });
+  }
+  async function nadar(g, corto) {
+    animando = true;
+    if (RM()) { // versión mínima: de perfil un ratito, sin recorrer la escena
+      await voltear(true, 1, g); if (!vivo(g)) return;
+      soltarBurbujas(2, 300);
+      if (!await esp(2200, g)) return;
+      await voltear(false, 1, g); fin(g); return;
+    }
+    await voltear(true, 1, g); if (!vivo(g)) return;
+    svg.classList.add('nada');
+    const pasos = corto
+      ? [() => nadarA(110, 1700, g, true), () => voltear(true, -1, g), () => nadarA(0, 1700, g, true)]
+      : [() => nadarA(135, 1800, g, true), () => voltear(true, -1, g), () => nadarA(-135, 3200, g, true), () => voltear(true, 1, g), () => nadarA(0, 1700, g, true)];
+    for (const p of pasos) { await p(); if (!vivo(g)) return; }
+    svg.classList.remove('nada');
+    await voltear(false, 1, g); if (!vivo(g)) return;
+    nado.style.transform = ''; nadoX = 0; fin(g);
+  }
+
   const acciones = {
     async salta() { if (dormida) despertar(true); setCara('contenta'); await animar('salta', 900); setTimeout(() => { if (!dormida && cara === 'contenta') setCara('feliz'); }, 600); },
     async come() {
@@ -57,7 +161,78 @@
     despierta() { despertar(); },
     preocupada() { caraTemporal('preocupada', 9000); },
     cuido() { caraTemporal('cuido', 12000); },
-    feliz() { caraTemporal('contenta', 2500); setTimeout(() => { if (!dormida && cara === 'contenta') setCara('feliz'); }, 2600); },
+
+    // --- nuevas ---
+    nada(g) { if (dormida) despertar(true); return nadar(g, false); },
+    async gira(g) {
+      if (dormida) despertar(true); animando = true; setCara('contenta');
+      if (RM()) { await esp(700, g); } else {
+        anim(salto, [{ transform: 'translateY(0px)' }, { transform: 'translateY(4px)', offset: .14 }, { transform: 'translateY(-38px)', offset: .5 }, { transform: 'translateY(0px)', offset: .85 }, { transform: 'translateY(0px)' }], { duration: 1000, easing: 'ease-in-out' });
+        await anim(giro, [
+          { transform: 'scale(1,1)' },
+          { transform: 'scale(1.1,.88)', offset: .14 },          // anticipación
+          { transform: 'scale(.05,1.12)', offset: .34 },
+          { transform: 'scale(-1,1)', offset: .52 },
+          { transform: 'scale(-.05,1.12)', offset: .7 },
+          { transform: 'scale(1.08,.93)', offset: .9 },           // aterriza (follow-through)
+          { transform: 'scale(1,1)' }], { duration: 1000, easing: 'ease-in-out' });
+      }
+      if (!vivo(g)) return;
+      setTimeout(() => { if (!dormida && cara === 'contenta') setCara('feliz'); }, 600); fin(g);
+    },
+    async baila(g) {
+      if (dormida) despertar(true); animando = true; setCara('contenta');
+      if (RM()) { await esp(2500, g); } else {
+        anim(cola, [{ transform: 'rotate(-14deg)' }, { transform: 'rotate(14deg)' }], { duration: 250, iterations: 12, direction: 'alternate', easing: 'ease-in-out' });
+        await anim(salto, [
+          { transform: 'translate(0px,0px) rotate(0deg) scale(1,1)' },
+          { transform: 'translate(0px,0px) rotate(1deg) scale(1.06,.93)', offset: .07 },          // anticipación
+          { transform: 'translate(-14px,-6px) rotate(-9deg) scale(.97,1.04)', offset: .3 },
+          { transform: 'translate(0px,0px) rotate(0deg) scale(1.05,.95)', offset: .5 },
+          { transform: 'translate(14px,-6px) rotate(9deg) scale(.97,1.04)', offset: .75 },
+          { transform: 'translate(0px,0px) rotate(0deg) scale(1,1)' }], { duration: 1000, iterations: 3, easing: 'ease-in-out' });
+        if (!vivo(g)) return;
+        await anim(salto, [{ transform: 'rotate(3deg)' }, { transform: 'rotate(-1.5deg)', offset: .5 }, { transform: 'rotate(0deg)' }], { duration: 350, easing: 'ease-out' });
+      }
+      if (!vivo(g)) return;
+      setCara('feliz'); fin(g);
+    },
+    async saluda(g) {
+      if (dormida) despertar(true); animando = true; setCara('contenta');
+      if (RM()) {
+        await anim(aletaD, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-40deg)', offset: .2 }, { transform: 'rotate(-40deg)', offset: .8 }, { transform: 'rotate(0deg)' }], { duration: 1200 });
+      } else {
+        anim(salto, [{ transform: 'translateY(0px) scale(1,1)' }, { transform: 'translateY(0px) scale(1.1,.88)', offset: .22 }, { transform: 'translateY(-26px) scale(.94,1.08)', offset: .5 }, { transform: 'translateY(0px) scale(1.06,.94)', offset: .78 }, { transform: 'translateY(0px) scale(1,1)' }], { duration: 750, easing: 'ease-in-out' });
+        await anim(aletaD, [
+          { transform: 'rotate(0deg)' }, { transform: 'rotate(10deg)', offset: .1 },    // anticipación
+          { transform: 'rotate(-72deg)', offset: .3 }, { transform: 'rotate(-40deg)', offset: .45 },
+          { transform: 'rotate(-74deg)', offset: .6 }, { transform: 'rotate(-40deg)', offset: .75 },
+          { transform: 'rotate(-70deg)', offset: .88 }, { transform: 'rotate(0deg)' }], { duration: 1600, easing: 'ease-in-out' });
+      }
+      if (!vivo(g)) return;
+      setCara('feliz'); fin(g);
+    },
+    async feliz(g) {
+      if (dormida) despertar(true); animando = true; setCara('contenta');
+      if (!RM()) {
+        await anim(salto, [
+          { transform: 'translateY(0px) scale(1,1)' },
+          { transform: 'translateY(0px) scale(1.1,.88)', offset: .18 },
+          { transform: 'translateY(-34px) scale(.93,1.1)', offset: .5, easing: 'ease-in' },
+          { transform: 'translateY(0px) scale(1.08,.9)', offset: .85 },
+          { transform: 'translateY(0px) scale(1,1)' }], { duration: 520, iterations: 3, easing: 'ease-out' });
+      } else { await esp(1500, g); }
+      if (!vivo(g)) return;
+      await sleep(500); if (!vivo(g)) return;
+      setCara('feliz'); fin(g);
+    },
+    async burbujas(g) {
+      if (dormida) despertar(true); animando = true; setCara('hablando');   // boquita en "o"
+      if (!RM()) anim(salto, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.06,.95)', offset: .3 }, { transform: 'scale(.98,1.03)', offset: .6 }, { transform: 'scale(1,1)' }], { duration: 700, easing: 'ease-out' });
+      soltarBurbujas(6, 190);
+      if (!await esp(1500, g)) return;
+      setCara('feliz'); fin(g);
+    },
   };
   function despertar(silencioso) {
     if (!dormida) return;
@@ -65,7 +240,68 @@
     setCara('feliz'); actualizarBoca();
     if (!silencioso) caraTemporal('contenta', 1500);
   }
-  function ejecutar(nombre) { const f = acciones[nombre]; if (f) f(); }
+  function ejecutar(nombre) {
+    const f = acciones[nombre];
+    if (!f) return;
+    tocar();
+    const g = nuevaAccion();
+    Promise.resolve(f(g)).catch(() => {});
+  }
+
+  // ---- Reposo (idle): cada 12-20 s sin interacción hace algo suave al azar ----
+  let sigIdle = 0, ultimoIdle = '';
+  const tocar = () => { sigIdle = Date.now() + 12000 + Math.random() * 8000; };
+  const esDeNoche = () => { const h = new Date().getHours(); return h >= 23 || h < 6; };
+  const reposo = {
+    async mirar(g) {
+      animando = true;
+      for (const [x, y] of [[-9, 1], [9, 0], [0, -2]]) {
+        ojos.style.transform = `translate(${x}px,${y}px)`; boca.style.transform = `translate(${x / 3}px,0px)`;
+        if (!await esp(750, g)) return;
+      }
+      ojos.style.transform = ''; boca.style.transform = ''; fin(g);
+    },
+    async bostezar(g) {
+      animando = true; setCara('bostezo');
+      if (!RM()) anim(salto, [{ transform: 'scale(1,1)' }, { transform: 'scale(.97,1.05)', offset: .3 }, { transform: 'scale(.97,1.05)', offset: .7 }, { transform: 'scale(1.02,.98)', offset: .88 }, { transform: 'scale(1,1)' }], { duration: 2200, easing: 'ease-in-out' });
+      if (!await esp(2300, g)) return;
+      setCara('feliz'); fin(g);
+    },
+    async burbuja(g) {
+      animando = true; setCara('hablando'); soltarBurbujas(RM() ? 1 : 1 + (Math.random() < .4 ? 1 : 0), 350);
+      if (!await esp(700, g)) return;
+      setCara('feliz'); await sleep(1200); fin(g);
+    },
+    nadar(g) { return nadar(g, true); },
+    async adormilarse(g) {
+      animando = true; setCara('sueno');
+      if (!RM()) await anim(salto, [{ transform: 'rotate(0deg) translateY(0px)' }, { transform: 'rotate(4deg) translateY(10px)', offset: .55, easing: 'ease-in' }, { transform: 'rotate(-1deg) translateY(0px)', offset: .68 }, { transform: 'rotate(5deg) translateY(12px)', offset: .9 }, { transform: 'rotate(0deg) translateY(0px)' }], { duration: 3400, easing: 'ease-in-out' });
+      else await sleep(2500);
+      if (!vivo(g)) return;
+      setCara('feliz'); fin(g);
+    },
+  };
+  function elegirReposo() {
+    const noche = esDeNoche();
+    const pesos = noche ? { bostezar: 4, adormilarse: 4, burbuja: 1, mirar: 1 } : { mirar: 3, bostezar: 1.5, burbuja: 2, nadar: 1.5 };
+    const op = Object.keys(pesos).filter((k) => k !== ultimoIdle);
+    let r = Math.random() * op.reduce((a, k) => a + pesos[k], 0);
+    for (const k of op) { r -= pesos[k]; if (r <= 0) return k; }
+    return op[0];
+  }
+  function tickReposo() {
+    if (Date.now() < sigIdle) return;
+    const panelAbierto = !!document.querySelector('.panel:not([hidden])');
+    if (document.hidden || dormida || hablando > 0 || masticando || animando || ocupado || panelAbierto || ultimaPulsacion()) { sigIdle = Date.now() + 3000; return; }
+    const k = elegirReposo(); ultimoIdle = k;
+    sigIdle = Date.now() + 12000 + Math.random() * 8000;
+    const g = nuevaAccion();
+    Promise.resolve(reposo[k](g)).catch(() => {});
+  }
+  const ultimaPulsacion = () => document.activeElement === input && input.value.length > 0;
+  setInterval(tickReposo, 1000);
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, tocar, { passive: true }));
+  tocar();
 
   // Parpadeo periódico
   (function parpadeo() {
@@ -86,7 +322,7 @@
   }
   window.addEventListener('pointermove', (e) => mirar(e.clientX, e.clientY), { passive: true });
   window.addEventListener('pointerdown', (e) => mirar(e.clientX, e.clientY), { passive: true });
-  svg.addEventListener('click', () => { if (dormida) despertar(); else acciones.feliz(); });
+  svg.addEventListener('click', () => { if (dormida) despertar(); else ejecutar('feliz'); });
 
   // ======================= COMANDOS LOCALES =======================
   const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -95,6 +331,12 @@
     { accion: 'duerme', re: /\b(duerme|duermete|dormir|a dormir|descansa|a la cama)\b/, resp: 'Zzz… me voy a dormir un ratito 💤' },
     { accion: 'salta', re: /\b(salta|saltar|salto|brinca|brincar|salta de nuevo)\b/, resp: '¡Hop! 🦈' },
     { accion: 'come', re: /\b(come|comer|comida|alimenta|alimentar|dame de comer|a comer)\b|dale de comer/, resp: '¡Ñam ñam! 🐟' },
+    { accion: 'nada', re: /^(?!.*\b(no|ni|casi|sin|siento|hago|pasa)\b).*\b(nada|nadar|nadando)\b/, resp: '¡A nadar! 🌊' },
+    { accion: 'baila', re: /\b(baila|bailar|bailalo|baile)\b/, resp: '¡Mira cómo me muevo! 🎶' },
+    { accion: 'saluda', re: /\b(saluda|saludar|saludalo)\b/, resp: '¡Holaaa! 👋' },
+    { accion: 'gira', re: /^(gira|girar|giro|da una vuelta|dar una vuelta|date una vuelta|date vuelta)$/, resp: '¡Wiii! 🌀' },
+    { accion: 'feliz', re: /^(feliz|se feliz|ponte feliz|alegrate|muestrame que estas feliz)$/, resp: '¡Qué lindo momento! 😊' },
+    { accion: 'burbujas', re: /\b(burbuja|burbujas|burbujitas|sopla burbujas)\b/, resp: '¡Blub blub! 🫧' },
   ];
   function comandoLocal(texto) {
     const t = norm(texto);
@@ -151,7 +393,7 @@
   }
   function pintarHistorial() {
     historialEl.textContent = '';
-    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🦈 Puedes contarme cómo estás o pedirme que salte, coma o duerma.');
+    if (!historial.length) burbuja('bot', '¡Hola! Soy Seeu 🦈 Puedes contarme cómo estás o pedirme que salte, coma, nade, baile o duerma.');
     for (const m of historial) burbuja(m.role === 'user' ? 'yo' : 'bot', m.content);
   }
 
@@ -161,7 +403,7 @@
     const texto = raw.replace(/\[\s*accion\s*:\s*([a-zñ]+)\s*\]/gi, (_, a) => { acc.push(a.toLowerCase()); return ''; }).replace(/^\s+/, '');
     return { acc, texto };
   }
-  const ALIAS = { saltar: 'salta', comer: 'come', dormir: 'duerme', preocupado: 'preocupada', cuidar: 'cuido' };
+  const ALIAS = { saltar: 'salta', comer: 'come', dormir: 'duerme', preocupado: 'preocupada', cuidar: 'cuido', nadar: 'nada', bailar: 'baila', saludar: 'saluda', girar: 'gira', burbuja: 'burbujas', alegre: 'feliz' };
 
   async function escribir(el, texto) {
     hablar(true);
@@ -382,6 +624,7 @@
   async function enviar(texto) {
     texto = texto.trim();
     if (!texto || ocupado) return;
+    tocar();
     if (synth) synth.cancel();
     const cmd = comandoLocal(texto);
     if (cmd) { await responderLocal(cmd, texto); return; }
@@ -483,5 +726,11 @@
   // ======================= INICIO =======================
   pintarHistorial();
   iniciarSeeu();
+  // Parámetros de prueba: ?pose=perfil | ?pose=nada | ?demo=<accion>
+  (() => {
+    const q = new URLSearchParams(location.search), pose = q.get('pose'), demo = q.get('demo');
+    if (pose === 'perfil' || pose === 'nada') { svg.classList.add('vista-p'); if (pose === 'nada') { svg.classList.add('nada'); nado.style.transform = 'translate(-30px,0px)'; nadoX = -30; soltarBurbujas(4, 0); } }
+    if (demo && (acciones[demo] || reposo[demo])) setTimeout(() => { if (acciones[demo]) ejecutar(demo); else { const g = nuevaAccion(); reposo[demo](g); } }, 200);
+  })();
   window.__tiburon = { ejecutar, comandoLocal, extraerAcciones }; // útil para depurar en consola
 })();
