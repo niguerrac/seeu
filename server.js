@@ -5,6 +5,8 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
+const { execFile } = require('child_process');
 
 const ROOT = __dirname;
 const PUBLIC = path.join(ROOT, 'public');
@@ -110,6 +112,39 @@ async function manejarChat(req, res) {
   }
 }
 
+// ---- Voz: Edge TTS (voz neural de Microsoft) vía la CLI de Python `edge-tts` ----
+// pip install edge-tts. Voz y tono configurables por .env (TTS_VOICE, TTS_PITCH, TTS_RATE).
+const TTS_VOICE = process.env.TTS_VOICE || 'es-VE-PaolaNeural';
+const TTS_PITCH = process.env.TTS_PITCH || '+30Hz'; // más agudo = más infantil
+const TTS_RATE = process.env.TTS_RATE || '+8%';
+function edgeTTS(texto, destino) {
+  const args = ['--voice', TTS_VOICE, '--pitch=' + TTS_PITCH, '--rate=' + TTS_RATE, '--text', texto, '--write-media', destino];
+  return new Promise((resolve, reject) => {
+    execFile('edge-tts', args, { timeout: 20000, windowsHide: true }, (err) => {
+      if (!err) return resolve();
+      // Respaldo: python -m edge_tts
+      const py = process.platform === 'win32' ? 'python' : 'python3';
+      execFile(py, ['-m', 'edge_tts', ...args], { timeout: 20000, windowsHide: true }, (e2) => (e2 ? reject(e2) : resolve()));
+    });
+  });
+}
+async function manejarTTS(req, res) {
+  let datos;
+  try { datos = JSON.parse(await leerCuerpo(req, 8 * 1024)); } catch (_) { return json(res, 400, { error: 'solicitud inválida' }); }
+  const texto = typeof datos.text === 'string' ? datos.text.replace(/\s+/g, ' ').trim().slice(0, 600) : '';
+  if (!texto) return json(res, 400, { error: 'falta texto' });
+  const destino = path.join(os.tmpdir(), `seeu-tts-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.mp3`);
+  try {
+    await edgeTTS(texto, destino);
+    const buf = fs.readFileSync(destino);
+    res.writeHead(200, { 'Content-Type': 'audio/mpeg', 'Cache-Control': 'no-store', 'Content-Length': buf.length });
+    res.end(buf);
+  } catch (e) {
+    console.error('TTS falló:', String(e.message).split(/\r?\n/)[0]);
+    json(res, 502, { error: 'no se pudo generar la voz (¿está instalado edge-tts?)' });
+  } finally { fs.unlink(destino, () => {}); }
+}
+
 function servirEstatico(req, res) {
   let ruta;
   try { ruta = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
@@ -129,6 +164,11 @@ const server = http.createServer((req, res) => {
   if (p === '/api/chat') {
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return json(res, 405, { error: 'usa POST' }); }
     return manejarChat(req, res).catch((e) => { console.error('Error interno:', e.message); json(res, 500, { error: 'error interno' }); });
+  }
+  if (p === '/api/tts') {
+    if (req.method === 'GET') return json(res, 200, { ok: true, voz: TTS_VOICE });
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return json(res, 405, { error: 'usa POST' }); }
+    return manejarTTS(req, res).catch((e) => { console.error('Error TTS:', e.message); json(res, 500, { error: 'error interno' }); });
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   servirEstatico(req, res);

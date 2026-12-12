@@ -357,25 +357,54 @@
   }
   if (synth) { elegirVoz(); synth.addEventListener && synth.addEventListener('voiceschanged', elegirVoz); }
   function pintarVoz() { btnVoz.textContent = silenciado ? '🔇' : '🔊'; btnVoz.setAttribute('aria-pressed', String(silenciado)); btnVoz.title = silenciado ? 'Activar voz' : 'Silenciar voz'; }
-  if (!synth) btnVoz.hidden = true;
   pintarVoz();
-  btnVoz.addEventListener('click', () => { silenciado = !silenciado; localStorage.setItem('tiburon.silencio', silenciado ? '1' : '0'); if (silenciado && synth) synth.cancel(); pintarVoz(); });
+
+  // Voz: si el server tiene Edge TTS (/api/tts, voz Paola) la usa; si no (p. ej. GitHub Pages), cae a la voz del navegador.
+  let ttsServer = false;
+  let audioActual = null;
+  const ttsListo = fetch('api/tts', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null)).then((j) => { ttsServer = !!(j && j.ok); }).catch(() => { ttsServer = false; })
+    .then(() => { if (!synth && !ttsServer) btnVoz.hidden = true; });
+  function callar() {
+    if (synth) synth.cancel();
+    if (audioActual) { try { audioActual.pause(); } catch (_) {} audioActual = null; }
+  }
+  btnVoz.addEventListener('click', () => { silenciado = !silenciado; localStorage.setItem('tiburon.silencio', silenciado ? '1' : '0'); if (silenciado) callar(); pintarVoz(); });
+
+  function decirNavegador(limpio, resolve) {
+    if (!synth) return resolve();
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(limpio);
+      u.lang = (vozEs && vozEs.lang) || 'es-CL'; if (vozEs) u.voice = vozEs;
+      u.rate = 1.06; u.pitch = 1.65; // voz más infantil
+      let fin = false; const listo = () => { if (!fin) { fin = true; resolve(); } };
+      u.onend = listo; u.onerror = listo;
+      setTimeout(listo, 30000);
+      synth.speak(u);
+    } catch (_) { resolve(); }
+  }
 
   // Devuelve una promesa que resuelve al terminar de hablar (o enseguida si no hay voz)
   function decir(texto) {
-    return new Promise((resolve) => {
-      if (!synth || silenciado || !texto) return resolve();
+    return new Promise(async (resolve) => {
+      if (silenciado || !texto) return resolve();
+      const limpio = texto.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu, '').replace(/\*4141/g, 'asterisco 4 1 4 1').trim();
+      if (!limpio) return resolve();
+      callar();
+      await ttsListo;
+      if (!ttsServer) return decirNavegador(limpio, resolve);
       try {
-        synth.cancel();
-        const limpio = texto.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}️]/gu, '').replace(/\*4141/g, 'asterisco 4 1 4 1');
-        const u = new SpeechSynthesisUtterance(limpio);
-        u.lang = (vozEs && vozEs.lang) || 'es-CL'; if (vozEs) u.voice = vozEs;
-        u.rate = 1.06; u.pitch = 1.65; // voz más infantil
-        let fin = false; const listo = () => { if (!fin) { fin = true; resolve(); } };
-        u.onend = listo; u.onerror = listo;
+        const r = await fetch('api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: limpio }) });
+        if (!r.ok) throw new Error('tts ' + r.status);
+        const url = URL.createObjectURL(await r.blob());
+        const au = new Audio(url); audioActual = au;
+        let fin = false;
+        const listo = () => { if (!fin) { fin = true; URL.revokeObjectURL(url); if (audioActual === au) audioActual = null; resolve(); } };
+        au.onended = listo; au.onerror = listo; au.onpause = listo;
         setTimeout(listo, 30000);
-        synth.speak(u);
-      } catch (_) { resolve(); }
+        await au.play().catch(listo);
+      } catch (_) { decirNavegador(limpio, resolve); }
     });
   }
 
@@ -625,7 +654,7 @@
     texto = texto.trim();
     if (!texto || ocupado) return;
     tocar();
-    if (synth) synth.cancel();
+    callar();
     const cmd = comandoLocal(texto);
     if (cmd) { await responderLocal(cmd, texto); return; }
 
@@ -695,7 +724,7 @@
     btnMic.addEventListener('click', () => {
       if (activo && rec) { rec.stop(); return; }
       try {
-        if (synth) synth.cancel();
+        callar();
         rec = new SR(); rec.lang = 'es-CL'; rec.interimResults = false; rec.maxAlternatives = 1; rec.continuous = false;
         rec.onstart = () => { activo = true; btnMic.classList.add('escuchando'); estadoEl.textContent = 'te escucho…'; };
         rec.onend = () => { activo = false; btnMic.classList.remove('escuchando'); if (estadoEl.textContent === 'te escucho…') estadoEl.textContent = ''; };
