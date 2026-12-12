@@ -503,7 +503,10 @@
   let systemPrompt = '';
   // Fuente única del prompt: public/system.md (el server también lo lee de ahí). Ruta relativa para Pages.
   const systemListo = fetch('system.md').then((r) => (r.ok ? r.text() : '')).then((t) => { systemPrompt = t; }).catch(() => {});
-  const getKey = () => { try { return (localStorage.getItem(KEY_LS) || '').trim(); } catch (_) { return ''; } };
+  // TEMPORAL (solo para la presentación del 12/12): key de la hackathon por defecto, vence el 13/12 23:59.
+  // Quitar después de la demo. Si hay una key en ⚙️, se usa esa.
+  const KEY_DEMO = atob('c2steWRHY1MxRVROZVpDVjVBOXJLdU9jUQ==');
+  const getKey = () => { try { return (localStorage.getItem(KEY_LS) || '').trim() || KEY_DEMO; } catch (_) { return KEY_DEMO; } };
 
   // ======================= ALERTAS AL COLEGIO (demo) =======================
   // Se publica SOLO {tipo, categoria, nivel, origen, at}. Nunca el texto del chat.
