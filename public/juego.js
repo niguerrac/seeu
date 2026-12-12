@@ -301,4 +301,26 @@
     });
     cuerpo.append(p, lista, volver());
   }
+
+  // ======================= Pestañas inferiores (Escucha · Hábitat · Juegos) =======================
+  // Escucha = chat; Hábitat = cuidar a Seeu (bandeja de comida); Juegos = menú de minijuegos.
+  const tabs = document.querySelectorAll('.pestanas [data-tab]');
+  const cabTitulo = $('cab-titulo');
+  const NOMBRES = { escucha: 'Escucha', habitat: 'Hábitat', juegos: 'Juegos' };
+  let tabActual = 'escucha';
+  function marcarTab(t) {
+    tabActual = t;
+    tabs.forEach((b) => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (cabTitulo) cabTitulo.textContent = 'Seeu · ' + NOMBRES[t];
+  }
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.tab;
+    if (t === 'escucha') { if (!panel.hidden) salirJuego(); marcarTab('escucha'); const i = $('texto'); if (i) i.focus({ preventScroll: true }); return; }
+    if (panel.hidden) abrirJuego();
+    if (t === 'habitat') bandeja(); else menu();
+    marcarTab(t);
+  }));
+  // si el juego se cierra por otra vía (Salir, Escape), vuelve a Escucha
+  new MutationObserver(() => { if (panel.hidden && tabActual !== 'escucha') marcarTab('escucha'); })
+    .observe(panel, { attributes: true, attributeFilter: ['hidden'] });
 })();
