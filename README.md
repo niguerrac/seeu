@@ -6,6 +6,12 @@
 - Demo para capturas (con marcos de teléfono): https://niguerrac.github.io/seeu/demo.html
 - Video promocional: [assets/video/seeu_promo.mp4](assets/video/seeu_promo.mp4)
 
+  
+
+https://github.com/user-attachments/assets/570f2cb3-3e5c-46b7-abd8-9c3b97122afc
+
+
+
 En la demo de hoy el chat ya trae una key temporal de la hackathon; si pegas otra en ⚙️, se usa esa.
 
 Seeu es un chatbot web con una mascota virtual que acompaña a adolescentes. Es cariñosa y juguetona, **no adula** (valida la emoción, no la decisión dañina), es honesta en que es una IA y, ante señales de riesgo, **deriva a ayuda humana** (*4141 del Minsal, Fono Infancia 800 200 818 y a un adulto de confianza).
