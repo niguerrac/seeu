@@ -388,3 +388,7 @@ body{background:var(--sup)}
 .juego-cuerpo{padding-bottom:16px}
 .juego-sec{padding-left:0}
 body.jugando .flotantes{bottom:calc(var(--alto-caja,var(--alto-juego)) + var(--alto-tabs) + 20px + env(safe-area-inset-bottom))}
+
+/* Mascota gatita (sprites pixel art en public/mascota/): se oculta el tiburón vectorial */
+#tiburon #frente, #tiburon #lado { display: none !important; }
+#tiburon #sprite { image-rendering: pixelated; }

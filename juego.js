@@ -95,7 +95,7 @@
     aviso(estado.pilas > 0 ? '¿A qué jugamos?' : 'Seeu está sin energía 🔋. ¿Le das algo de comer? Después seguimos jugando.');
     const tarjetas = [
       ['🐟', 'Alimentar', 'Dale comida a Seeu', bandeja, false],
-      ['🦈', 'Seeu dice', 'Repite lo que hace Seeu', seeuDice, true],
+      ['🐱', 'Seeu dice', 'Repite lo que hace Seeu', seeuDice, true],
       ['❓', 'Adivinanzas', 'Acertijos cortitos', adivinanzas, true],
     ];
     const grid = document.createElement('div'); grid.className = 'juego-tarjetas';
@@ -182,7 +182,7 @@
       if (fant) { fant.remove(); fant = null; }
       if (cancelado) return;
       if (!movido || sobreSeeu(e.clientX, e.clientY)) alSoltarEnBoca();
-      else aviso('Suéltala más cerca de la boca de Seeu 🦈');
+      else aviso('Suéltala más cerca de la boca de Seeu 🐱');
     };
     el.addEventListener('pointerup', (e) => fin(e, false));
     el.addEventListener('pointercancel', (e) => fin(e, true));
@@ -264,7 +264,7 @@
     ['Vuela sin alas y llora sin ojos. ¿Qué es?', 'La nube', ['El avión', 'El pájaro']],
     ['Mientras más le sacas, más grande se hace. ¿Qué es?', 'Un hoyo', ['Un globo', 'Una torta']],
     ['Tiene hojas y no es árbol, tiene lomo y no es caballo.', 'El libro', ['La lechuga', 'La silla']],
-    ['Vivo en el mar, tengo aletas y una gran sonrisa. ¿Quién soy?', 'Un tiburón', ['Un loro', 'Un caballo']],
+    ['Tengo bigotes, ronroneo y a veces uso sombrero. ¿Quién soy?', 'Una gatita', ['Un loro', 'Un caballo']],
     ['Sale de noche, se esconde de día y brilla en el cielo.', 'La luna', ['El sol', 'La ampolleta']],
     ['Tiene dientes y no muerde, peina tu pelo cada mañana.', 'El peine', ['El perro', 'La escoba']],
     ['Si me nombras, desaparezco. ¿Qué soy?', 'El silencio', ['El viento', 'La sombra']],
