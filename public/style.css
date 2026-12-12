@@ -178,3 +178,63 @@ button{font:inherit;cursor:pointer;color:inherit}
 .checkin-opciones button small{font-size:.7rem}
 .checkin-no{align-self:flex-start;background:none;border:0;padding:4px 0;font-size:.8rem;text-decoration:underline;opacity:.7;cursor:pointer}
 .lista-consent{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+
+/* Juego */
+:root{--alto-juego:min(54dvh,460px)}
+/* HUD discreto sobre la mascota (entre 🔊 a la izquierda y ⚙️ a la derecha) */
+.hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(31,42,68,.12);font-size:.78rem;font-weight:700;white-space:nowrap;pointer-events:none}
+.hud-pilas{display:inline-flex;gap:1px;font-size:.72rem}
+.hud-pilas i{font-style:normal}
+.hud-pilas .vacia{filter:grayscale(1);opacity:.28}
+.btn-jugar{position:absolute;top:52px;left:0;z-index:2;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--blanco);box-shadow:0 2px 8px rgba(31,42,68,.15);font-weight:700;font-size:.9rem}
+.btn-jugar[aria-expanded="true"]{background:var(--celeste)}
+.btn-jugar:active{transform:translateY(1px)}
+@media (max-width:380px){.hud{gap:6px;padding:4px 10px;font-size:.72rem}.hud-pilas{font-size:.64rem}}
+
+/* Panel «Jugar»: hoja inferior que deja ver a Seeu arriba (sin fondo oscuro) */
+.juego{position:fixed;left:0;right:0;bottom:0;z-index:25;margin:0 auto;width:100%;max-width:640px;height:var(--alto-juego);background:var(--blanco);border-radius:22px 22px 0 0;box-shadow:0 -6px 24px rgba(31,42,68,.18);display:flex;flex-direction:column;padding:0 14px env(safe-area-inset-bottom)}
+.juego[hidden]{display:none}
+.juego-cab{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 6px}
+.juego-cab h2{margin:0;font-size:1.1rem}
+.juego-salir{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--azul);color:#fff;font-weight:700}
+.juego-msj{flex:0 0 auto;margin:0 0 8px;font-size:.95rem;line-height:1.3;min-height:1.3em}
+.juego-cuerpo{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:12px}
+.juego-tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.juego-tarjeta{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:20px;background:var(--fondo);padding:14px 6px;min-height:44px;box-shadow:0 2px 8px rgba(31,42,68,.10);text-align:center}
+.juego-tarjeta .ico{font-size:2rem;line-height:1}
+.juego-tarjeta small{font-size:.72rem;opacity:.75}
+.juego-tarjeta.sin-pila{opacity:.6}
+.juego-tarjeta:active,.juego-mov:active,.juego-opcion:active{transform:scale(.97)}
+.juego-fila{display:flex;gap:8px;flex-wrap:wrap}
+.juego-pri,.juego-sec{min-height:44px;padding:0 18px;border:0;border-radius:999px;font-weight:700}
+.juego-pri{background:var(--celeste);box-shadow:0 2px 8px rgba(31,42,68,.12)}
+.juego-sec{align-self:flex-start;background:none;text-decoration:underline;opacity:.8}
+.juego-pista{margin:0;font-weight:700;min-height:1.3em}
+.juego-movs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.juego-mov{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px;border:0;border-radius:18px;background:var(--fondo);box-shadow:0 2px 6px rgba(31,42,68,.10);padding:6px 2px}
+.juego-mov span{font-size:1.6rem;line-height:1}
+.juego-mov small{font-size:.7rem;font-weight:600}
+.juego-mov:disabled{opacity:.45;cursor:default}
+.juego-pregunta{margin:0;font-size:1.05rem;font-weight:700;line-height:1.35}
+.juego-opciones{display:flex;flex-direction:column;gap:8px}
+.juego-opcion{min-height:52px;border:0;border-radius:18px;background:var(--fondo);box-shadow:0 2px 6px rgba(31,42,68,.10);font-size:1.05rem;font-weight:700;padding:10px 14px;text-align:left}
+.juego-opcion.correcta{background:var(--celeste)}
+.juego-opcion.descartada{opacity:.45;text-decoration:line-through}
+.juego-opcion:disabled{cursor:default}
+
+/* Bandeja de comida */
+.bandeja{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:14px 8px;border-radius:22px;background:var(--fondo)}
+.comida{width:64px;height:64px;border:0;border-radius:50%;background:var(--blanco);box-shadow:0 3px 10px rgba(31,42,68,.16);font-size:2rem;line-height:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .15s,opacity .3s}
+.comida-tomada{opacity:.3}
+.comida-usada{opacity:0;transform:scale(.4)}
+.comida-fantasma{position:fixed;z-index:26;margin:-32px 0 0 -32px;pointer-events:none;cursor:grabbing;transform:scale(1.1);box-shadow:0 8px 20px rgba(31,42,68,.25)}
+#tiburon.boca-cerca{filter:drop-shadow(0 0 12px rgba(142,209,240,.95))}
+
+/* «Necesito ayuda» por encima del juego (solo #panel-ayuda, z-index 30, queda encima) */
+body.jugando .flotantes{position:fixed;left:0;right:0;bottom:calc(var(--alto-juego) + 8px);z-index:28}
+body.jugando .historial{padding-bottom:calc(var(--alto-juego) + 8px)}
+
+@media (prefers-reduced-motion:reduce){
+  .comida,.btn-jugar,.juego-tarjeta,.juego-mov,.juego-opcion{transition:none}
+  .juego-tarjeta:active,.juego-mov:active,.juego-opcion:active,.btn-jugar:active{transform:none}
+}
