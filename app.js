@@ -20,9 +20,16 @@
     if (f('f-contenta')) return 'contenta';
     return 'feliz';
   }
+  // Animaciones con movimiento propio (WebP animado): reposo de pie, sentado y saludo.
+  const ANIMADOS = { feliz: 'anim-reposo.webp', contenta: 'anim-sentado.webp', saluda: 'anim-saluda.webp' };
+  ['anim-reposo.webp', 'anim-sentado.webp', 'anim-saluda.webp'].forEach((n) => { const im = new Image(); im.src = 'mascota/' + n; });
   function pintarSprite() {
     const el = document.getElementById('sprite'); if (!el) return;
-    const src = 'mascota/' + elegirSprite() + '.png';
+    const nombre = elegirSprite();
+    const hablandoAhora = svg.classList.contains('habla') || svg.classList.contains('f-hablando');
+    // mientras habla se alternan los PNG fijos (boca abierta/cerrada); en quieto se usa la animación
+    const archivo = (!hablandoAhora && ANIMADOS[nombre]) || (nombre + '.png');
+    const src = 'mascota/' + archivo;
     if (el.getAttribute('href') !== src) el.setAttribute('href', src);
   }
   new MutationObserver(pintarSprite).observe(svg, { attributes: true, attributeFilter: ['class'] });
