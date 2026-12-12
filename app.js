@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const svg = $('tiburon'), ojos = $('ojos'), boca = $('boca');
-  // ---- Sprites de la gatita (public/mascota/*.png) según cara, acción y vista ----
+  // ---- Sprites del michi (public/mascota/*.png) según cara, acción y vista ----
   const SPRITES = ['feliz','contenta','hablando','preocupada','cuido','dormida','perfil','camina','salta','come','saluda','bostezo'];
   SPRITES.forEach((n) => { const im = new Image(); im.src = 'mascota/' + n + '.png'; });
   let accionSprite = '', bocaAbierta = false;
@@ -501,7 +501,7 @@
     if (key) {
       // MODO DEMO: llamada directa desde el navegador con la key del usuario (solo en su localStorage).
       await systemListo;
-      const system = (systemPrompt || 'Eres Seeu, una gatita virtual cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
+      const system = (systemPrompt || 'Eres Seeu, una mascota virtual con forma de gato, sin género (habla de ti en lenguaje neutro), cariñosa. Responde en 1-3 frases.') + `\n\n(Hora local de la persona: ${hora}.)`;
       const r = await fetch(destinoAPI(key), {
         method: 'POST',
         headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json', 'anthropic-dangerous-direct-browser-access': 'true' },

@@ -264,7 +264,7 @@
     ['Vuela sin alas y llora sin ojos. ¿Qué es?', 'La nube', ['El avión', 'El pájaro']],
     ['Mientras más le sacas, más grande se hace. ¿Qué es?', 'Un hoyo', ['Un globo', 'Una torta']],
     ['Tiene hojas y no es árbol, tiene lomo y no es caballo.', 'El libro', ['La lechuga', 'La silla']],
-    ['Tengo bigotes, ronroneo y a veces uso sombrero. ¿Quién soy?', 'Una gatita', ['Un loro', 'Un caballo']],
+    ['Tengo bigotes, ronroneo y a veces uso sombrero. ¿Quién soy?', 'Un gato', ['Un loro', 'Un caballo']],
     ['Sale de noche, se esconde de día y brilla en el cielo.', 'La luna', ['El sol', 'La ampolleta']],
     ['Tiene dientes y no muerde, peina tu pelo cada mañana.', 'El peine', ['El perro', 'La escoba']],
     ['Si me nombras, desaparezco. ¿Qué soy?', 'El silencio', ['El viento', 'La sombra']],
