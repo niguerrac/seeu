@@ -122,7 +122,6 @@
     <!-- Botones de ayuda flotantes: siempre visibles, a un toque, sobre el dock -->
     <div class="flotantes" role="group" aria-label="Ayuda">
       <button id="btn-ayuda" class="btn-ayuda" type="button">🆘 Necesito ayuda ahora</button>
-      <button id="btn-adulto" class="btn-adulto" type="button">🟡 Avisar a mi adulto</button>
     </div>
 
     <!-- Dock desplegable con las acciones de Seeu -->
@@ -156,23 +155,13 @@
 <div id="panel-ayuda" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-ayuda">
   <div class="tarjeta">
     <h2 id="t-ayuda">No estás solo/a. Hay personas que te pueden ayudar ahora</h2>
+    <button type="button" id="btn-enviar-adulto" class="primario">🧑‍⚕️ Avisar a la psicóloga de mi colegio</button>
+    <p class="privacidad">🔒 Solo le llega un aviso para que te contacte. No se comparte lo que hablamos.</p>
+    <p id="adulto-resultado" class="resultado" hidden></p>
     <a class="llamar" href="tel:*4141">📞 *4141 — Minsal<small>Gratis, confidencial, 24 horas</small></a>
     <a class="llamar" href="tel:800200818">📞 Fono Infancia 800 200 818<small>Gratis</small></a>
     <p>Si estás en peligro inmediato, avisa a un adulto que esté cerca o llama al 131 (ambulancia) o 133 (Carabineros).</p>
     <button type="button" class="cerrar" data-cerrar>Cerrar</button>
-  </div>
-</div>
-
-<!-- Panel de aviso al adulto (SIMULADO) -->
-<div id="panel-adulto" class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="t-adulto">
-  <div class="tarjeta">
-    <h2 id="t-adulto">Avisar a mi adulto de confianza</h2>
-    <p>Se enviará un aviso corto: <strong>🟡 me vendría bien hablar</strong>.</p>
-    <p class="privacidad">🔒 No se comparte el contenido de tu chat, solo ese aviso.</p>
-    <p id="adulto-resultado" class="resultado" hidden></p>
-    <button type="button" id="btn-enviar-adulto" class="primario">Enviar aviso</button>
-    <button type="button" class="cerrar" data-cerrar>Cerrar</button>
-    <p class="simulado">Demo: el envío está simulado, todavía no sale ningún mensaje real.</p>
   </div>
 </div>
 
