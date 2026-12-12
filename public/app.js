@@ -524,8 +524,13 @@
   const CATS_OK = ['academico', 'psicologico', 'emocional', 'social'];
   let canalAlertas = null;
   try { canalAlertas = new BroadcastChannel('seeu-alertas'); } catch (_) { /* sin soporte */ }
+  // Una alerta por categoría y sesión: solo se vuelve a avisar si sube de amarillo a rojo (o si la pide el botón).
+  const enviadasSesion = {};
   function publicarAlerta(categoria, nivel, origen) {
     if (!CATS_OK.includes(categoria)) return;
+    const nv = nivel === 'rojo' ? 2 : 1;
+    if (origen !== 'boton' && (enviadasSesion[categoria] || 0) >= nv) return;
+    enviadasSesion[categoria] = Math.max(enviadasSesion[categoria] || 0, nv);
     const msg = { tipo: 'alerta', categoria, nivel: nivel === 'rojo' ? 'rojo' : 'amarillo', origen: origen === 'boton' ? 'boton' : 'seeu', at: Date.now() };
     try { if (canalAlertas) canalAlertas.postMessage(msg); } catch (_) {}
     try { if (window.parent && window.parent !== window) window.parent.postMessage(msg, '*'); } catch (_) {}

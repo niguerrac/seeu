@@ -68,8 +68,11 @@
     });
   }
   var seq = 100;
+  var vistas = {};
   function recibir(m) {
     if (!m || m.tipo !== "alerta" || !CAT[m.categoria]) return;
+    var clave = m.categoria + "|" + m.nivel + "|" + m.origen + "|" + m.at; // llega por BroadcastChannel y por postMessage: se cuenta una vez
+    if (vistas[clave]) return; vistas[clave] = true;
     var rojo = m.nivel === "rojo";
     seq++;
     alertas.unshift({ id: seq, quien: "Estudiante demo", curso: "1° Medio A", cat: m.categoria, urgente: rojo, nivel: rojo ? "rojo" : "amarillo", origen: m.origen === "boton" ? "boton" : "seeu", hace: 0, at: m.at || Date.now(), tel: "+56900000000" });
